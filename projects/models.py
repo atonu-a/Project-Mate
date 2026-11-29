@@ -57,6 +57,11 @@ class ProjectMember(models.Model):
     user =  models.ForeignKey(User, on_delete=models.CASCADE, related_name="memberships" )
     joined_at = models.DateTimeField(default=timezone.now)
     role = models.CharField(max_length=100)
+    
+    
+    
+    def __str__(self) -> str:
+        return f"{self.user.username} is member of {self.project.title}"
         
     
 class Task(models.Model):
@@ -70,8 +75,8 @@ class Task(models.Model):
     
     
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="tasks")
-    assigned_to = models.ForeignKey(ProjectMember, on_delete=models.SET_NULL, related_name="tasks", blank=True, null=True)
-    assigned_by = models.ForeignKey(ProjectMember, on_delete=models.CASCADE)
+    assigned_to = models.ForeignKey(ProjectMember, on_delete=models.SET_NULL, related_name="tasks", blank=True, null=True,)
+    assigned_by = models.ForeignKey(ProjectMember, on_delete=models.CASCADE, related_name="assigned_tasks")
     title = models.CharField(max_length=255)
     desc = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
