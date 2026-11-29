@@ -13,6 +13,12 @@
         </button>
     </div>
 
+
+    <div class="search-tabs">
+        <button type="button" class="search-tab is-active">
+            Total Projects <span class="search-tab__count">{{ total_projects }}</span>
+        </button>
+    </div>
     <div class="project-grid">
         {% for project in projects %}
         <article class="project-card">
