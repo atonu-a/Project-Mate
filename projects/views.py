@@ -2,7 +2,6 @@ from datetime import datetime, time
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.utils.dateparse import parse_date
@@ -312,8 +311,14 @@ def task_view(request):
     projects = Project.objects.filter(
         owner_name=request.user
     ).prefetch_related(
-        "members__user",
-        # "members__user__profile"
+        Prefetch(
+            "members",
+            queryset=ProjectMember.objects.exclude(
+                user = request.user
+            ).select_related(
+                "user"
+            )
+        )
     )
 
     project_members_json = {}
@@ -323,19 +328,51 @@ def task_view(request):
                 "id": member.pk,
                 "name": member.user.get_full_name() or member.user.username,
             }
-            for member in project.members.exclude(user = request.user).select_related("user")
+            for member in project.members.all()
         ]
+        
+    
     tasks = Task.objects.select_related(
-        "project",   
+        "project",
+        "assigned_by__user",
+        "assigned_to__user"
     )
-    tasks = tasks.filter(
-        assigned_by__user = request.user
+    tab = request.GET.get("tab", "assigned_by_me")
+    print(tab)
+    
+    if tab == "assigned_by_me":
+        
+        tasks = tasks.filter(
+            assigned_by__user= request.user
+        )
+
+        
+    elif tab == "assigned_to_me":
+        tasks = tasks.filter(
+            assigned_to__user = request.user
+        )
+
+    elif tab == "submissions":
+        tasks = {}
+    else :
+        tasks = {}
+    task_counts = Task.objects.aggregate(
+        assigned_by_me_count=Count(
+            "pk",
+            filter=Q(assigned_by__user=request.user),
+        ),
+        assigned_to_me_count=Count(
+            "pk",
+            filter=Q(assigned_to__user=request.user),
+        ),
     )
     
     context ={
         "projects": projects,
         "project_members_json": project_members_json,
-        "tasks":tasks
+        "tab" : tab,
+        "tasks":tasks,
+        **task_counts,
     }
     return render(request,"task-management.html",context)
 

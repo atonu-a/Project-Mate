@@ -32,7 +32,7 @@ class Project(models.Model):
     team_size = models.PositiveBigIntegerField(default=1)
     deadline = models.DateField(null= True, blank=True)
     category = models.CharField(max_length=100)
-    create_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     img = models.ImageField(upload_to="images", blank=True, null=True)
     overview = models.TextField()
     
@@ -57,6 +57,9 @@ class ProjectMember(models.Model):
     user =  models.ForeignKey(User, on_delete=models.CASCADE, related_name="memberships" )
     joined_at = models.DateTimeField(default=timezone.now)
     role = models.CharField(max_length=100)
+    
+    def __str__(self) -> str:
+        return f"{self.user.username} is member of {self.project.title}"
         
     
 class Task(models.Model):

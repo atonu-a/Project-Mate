@@ -6387,8 +6387,47 @@ textarea::placeholder {
   border-left: 4px solid var(--color-border);
   border-radius: 16px;
   min-width: 0;
+  flex-wrap: wrap;
 }
 
+.task-row__details {
+  flex-basis: 100%;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.task-row__details[hidden] {
+  display: none;
+}
+
+.task-row__details-title {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.task-row__details-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #4b5563;
+  white-space: normal;
+  overflow-wrap: anywhere; 
+}
+
+.task-row__chevron {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+}
+
+.task-row__toggle[aria-expanded="true"] .task-row__chevron {
+  transform: rotate(180deg);
+}
 
 .task-row--attention {
   border-left-color: var(--color-danger);
