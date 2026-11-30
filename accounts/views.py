@@ -348,7 +348,7 @@ def dashboard(request):
     # +N this month
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     new_this_month = (
-        Project.objects.filter(owner_name=user, create_at__gte=month_start.date()).count()
+        Project.objects.filter(owner_name=user, created_at__gte=month_start.date()).count()
         + ProjectMember.objects.filter(user=user, joined_at__gte=month_start)
             .exclude(project__owner_name=user).count()
     )
