@@ -1,8 +1,11 @@
+from datetime import datetime, time
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from .models import Project, ProjectMember
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+from .models import Project, ProjectMember, Task
 from accounts.models import Profile
 from accounts.views import signin
 from interactions.models import JoinRequest, Comment
@@ -21,7 +24,7 @@ def project_detail(request, slug):
         project=OuterRef("pk"),
         user = user
     ).order_by("-created_at") 
-    membership = ProjectMember.objects.filter(
+    membership = ProjectMember.objects.select_related("user", "user__profile").filter(
         project=OuterRef("pk"),
         user=user
     )
@@ -248,3 +251,132 @@ def my_projects(request):
         "total_projects" : total_projects
     }
     return render(request, 'my-projects.html', context)
+
+
+
+@login_required(login_url="signin")
+def task_assign(request):
+    if request.method == "POST":
+        project = get_object_or_404(
+            Project.objects.prefetch_related("members"),
+            pk=request.POST.get("project"),
+        )
+
+        if request.user != project.owner_name:
+            messages.error(request, "You are not authorized to assign tasks for this project.")
+            return redirect("task_view")
+
+        assigned_to = get_object_or_404(
+            ProjectMember,
+            pk=request.POST.get("member"),
+            project=project,
+        )
+        assigned_by = get_object_or_404(
+            ProjectMember,
+            project=project,
+            user=request.user,
+        )
+
+        title = request.POST.get("title", "").strip()
+        desc = request.POST.get("desc", "").strip()
+        deadline = parse_date(request.POST.get("deadline", ""))
+        if not title or not deadline:
+            messages.error(request, "Project, member, title, and deadline are required.")
+            return redirect("task_view")
+        deadline = timezone.make_aware(
+            datetime.combine(deadline, time.min),
+            timezone.get_current_timezone(),
+        )
+
+        Task.objects.create(
+            project=project,
+            assigned_to=assigned_to,
+            assigned_by=assigned_by,
+            title=title,
+            desc=desc,
+            deadline=deadline,
+        )
+        messages.success(
+            request,
+            f"Task assigned to {assigned_to.user.get_full_name() or assigned_to.user.username}",
+        )
+        return redirect("task_view")
+
+    return redirect("task_view")
+
+
+
+@login_required(login_url="signin")
+def task_view(request):
+    projects = Project.objects.filter(
+        owner_name=request.user
+    ).prefetch_related(
+        Prefetch(
+            "members",
+            queryset=ProjectMember.objects.exclude(
+                user = request.user
+            ).select_related(
+                "user"
+            )
+        )
+    )
+
+    project_members_json = {}
+    for project in projects:
+        project_members_json[str(project.pk)] = [
+            {
+                "id": member.pk,
+                "name": member.user.get_full_name() or member.user.username,
+            }
+            for member in project.members.all()
+        ]
+        
+    
+    tasks = Task.objects.select_related(
+        "project",
+        "assigned_by__user",
+        "assigned_to__user"
+    )
+    tab = request.GET.get("tab", "assigned_by_me")
+    print(tab)
+    
+    if tab == "assigned_by_me":
+        
+        tasks = tasks.filter(
+            assigned_by__user= request.user
+        )
+
+        
+    elif tab == "assigned_to_me":
+        tasks = tasks.filter(
+            assigned_to__user = request.user
+        )
+
+    elif tab == "submissions":
+        tasks = {}
+    else :
+        tasks = {}
+    task_counts = Task.objects.aggregate(
+        assigned_by_me_count=Count(
+            "pk",
+            filter=Q(assigned_by__user=request.user),
+        ),
+        assigned_to_me_count=Count(
+            "pk",
+            filter=Q(assigned_to__user=request.user),
+        ),
+    )
+    
+    context ={
+        "projects": projects,
+        "project_members_json": project_members_json,
+        "tab" : tab,
+        "tasks":tasks,
+        **task_counts,
+    }
+    return render(request,"task-management.html",context)
+
+    
+    
+
+    

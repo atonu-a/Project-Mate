@@ -3,7 +3,6 @@ function openModal(slug) {
   const modal = document.getElementById(`delete-modal-${slug}`);
   if (!modal) return;
   modal.hidden = false;
-
 }
 // Project delete modal close
 function closeModal(slug) {
@@ -27,8 +26,6 @@ function closeMsgModal(slug) {
   modal.hidden = true;
 }
 
-
-
 // Project leave modal open
 function openLeaveModal(slug) {
   if (!modal) return;
@@ -40,7 +37,6 @@ function closeLeaveModal(slug) {
   if (!modal) return;
   modal.hidden = true;
 }
-
 
 // Request Cancel Modal
 function openCancelReqModal(slug) {
@@ -67,8 +63,6 @@ function closeRemoveModal(slug) {
   if (!modal) return;
   modal.hidden = true;
 }
-
-
 
 /* Delete account modal */
 function openDeleteModal() {
@@ -102,17 +96,49 @@ document.addEventListener("click", (e) => {
   if (e.target.id === "deleteModal") closeDeleteModal();
 });
 
-
-
 /* Account Privacy modal */
 function openPrivacyModal() {
   const modal = document.getElementById("privacyModal");
   if (!modal) return;
   modal.hidden = false;
-
 }
 function closePrivacyModal() {
   const modal = document.getElementById("privacyModal");
   if (!modal) return;
   modal.hidden = true;
+}
+
+// Task Create Modal
+
+function openTaskModal() {
+  const modal =  document.getElementById("createTaskModal");
+  modal.hidden = false;
+  const project = document.getElementById("taskProject");
+  if (project) loadProjectMembers(project.value);
+}
+function closeTaskModal() {
+  const modal =  document.getElementById("createTaskModal");
+  modal.hidden = true;
+}
+
+function loadProjectMembers(projectId) {
+  const assignee = document.getElementById("taskAssignee");
+  const dataElement = document.getElementById("project-members");
+  if (!assignee || !dataElement) return;
+
+  const projectMembers = JSON.parse(dataElement.textContent || "{}");
+  const members = projectMembers[String(projectId)] || [];
+
+  assignee.innerHTML = "";
+  if (members.length === 0) {
+    assignee.add(new Option("Select Project First", "", true, true));
+    assignee.disabled = true;
+    return;
+  }
+
+  assignee.disabled = false;
+  assignee.add(new Option("Select a member", "", true, true));
+  members.forEach((member) => {
+    assignee.add(new Option(member.name, String(member.id)));
+  });
 }

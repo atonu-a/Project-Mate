@@ -93,7 +93,7 @@ def get_posts(owner_name = None, following = None, recommended = None, limit = N
         )
     for project in projects:
         attach_comment_tree(project)
-        project.created_at_ago = time_ago(project.create_at)
+        project.created_at_ago = time_ago(project.created_at)
         
     return projects
 
