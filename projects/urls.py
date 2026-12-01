@@ -9,6 +9,7 @@ urlpatterns = [
     path("<str:slug>/delete", views.delete_project, name="delete_project"),
     path('task-management/', views.task_view, name="task_view"),
     path('task-management/create/', views.task_assign, name="task_assign"),
+    path('task-management/<int:task_id>/submit/', views.task_submit, name="task_submit"),
     path('create-task/', views.task_assign, name="create_task"),
     path('<str:slug>/', views.project_detail, name='project_detail'),   
 ]

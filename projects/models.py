@@ -86,4 +86,20 @@ class Task(models.Model):
         return self.title
     
     
+
+class TaskSubmission(models.Model):
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="submissions")
+    
+    desc = models.TextField()
+    url = models.URLField(blank=True, null=True, max_length=512)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    
+    
+    def __str__(self):
+        return f"{self.task.assigned_to} --> {self.task.title}"
+    
+    
+    
+    
     

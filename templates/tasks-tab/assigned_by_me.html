@@ -1,0 +1,38 @@
+<div class="task-list">
+    {% for task in tasks %}
+    <article class="task-row">
+        <div class="task-row__main">
+            <div class="task-row__title-row"></div>
+            <h3 class="task-row__title">{{ task.title }}</h3>
+            <p class="task-row__meta">
+                <span class="chip">{{ task.project.title }}</span>
+                <span class="task-row__assignee">
+                    <img src="{{ task.assigned_to.user.profile.profile_pic_url }}" alt="" class="task-row__avatar" />
+                    To {{ task.assigned_to.user.get_full_name }}
+                </span>
+                <span class="deadline"><i data-lucide="calendar" class="deadline__icon"></i>{{ task.deadline }}</span>
+            </p>
+        </div>
+
+        <div class="task-row__actions">
+            <button type="button" class="btn-tonal task-row__toggle" aria-expanded="false"
+                aria-controls="task-details-{{ task.pk }}">
+                View details
+                <i data-lucide="chevron-down" class="task-row__chevron"></i>
+            </button>
+        </div>
+
+        <div class="task-row__details" id="task-details-{{ task.pk }}" hidden>
+            <h4 class="task-row__details-title">Instructions</h4>
+            <p class="task-row__details-text">{{ task.desc|linebreaksbr }}</p>
+        </div>
+    </article>
+    {% empty %}
+    <div class="public-profile__empty">
+        <div class="empty-state__icon">
+            <i data-lucide="circle-off"></i>
+        </div>
+        <h3 class="empty-state__title">Nothing to show.</h3>
+    </div>
+    {% endfor %}
+</div>

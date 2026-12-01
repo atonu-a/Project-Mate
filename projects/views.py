@@ -1,11 +1,14 @@
 from datetime import datetime, time
 
+from django import forms
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
-from .models import Project, ProjectMember, Task
+from django.views.decorators.http import require_POST
+from .models import Project, ProjectMember, Task, TaskSubmission
 from accounts.models import Profile
 from accounts.views import signin
 from interactions.models import JoinRequest, Comment
@@ -253,7 +256,9 @@ def my_projects(request):
     return render(request, 'my-projects.html', context)
 
 
-
+# =============================
+#   Assign Tasks to others 
+# =============================  
 @login_required(login_url="signin")
 def task_assign(request):
     if request.method == "POST":
@@ -305,6 +310,46 @@ def task_assign(request):
     return redirect("task_view")
 
 
+@login_required(login_url="signin")
+@require_POST
+def task_submit(request, task_id):
+    task = get_object_or_404(
+        Task,
+        pk=task_id,
+        assigned_to__user=request.user,
+    )
+
+    if task.status not in {"Assigned", "Rejected"}:
+        messages.error(request, "This task cannot be submitted again.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    desc = request.POST.get("desc", "").strip()
+    if not desc:
+        messages.error(request, "Please describe the work you completed.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    try:
+        url = forms.URLField(required=False, max_length=512).clean(
+            request.POST.get("url", "").strip()
+        )
+    except forms.ValidationError:
+        messages.error(request, "Please enter a valid submission URL.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    TaskSubmission.objects.create(
+        task=task,
+        desc=desc,
+        url=url or None,
+    )
+    task.status = "Submitted"
+    task.save(update_fields=["status"])
+    messages.success(request, "Your task submission has been sent for review.")
+    return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+
+# =============================
+#   All Tasks
+# ============================= 
 
 @login_required(login_url="signin")
 def task_view(request):
@@ -314,14 +359,13 @@ def task_view(request):
         Prefetch(
             "members",
             queryset=ProjectMember.objects.exclude(
-                user = request.user
-            ).select_related(
-                "user"
-            )
+                user=request.user
+            ).select_related("user")
         )
     )
 
     project_members_json = {}
+
     for project in projects:
         project_members_json[str(project.pk)] = [
             {
@@ -330,32 +374,45 @@ def task_view(request):
             }
             for member in project.members.all()
         ]
-        
-    
+
+    tab = request.GET.get("tab", "assigned_by_me")
+
     tasks = Task.objects.select_related(
         "project",
         "assigned_by__user",
-        "assigned_to__user"
+        "assigned_to__user",
     )
-    tab = request.GET.get("tab", "assigned_by_me")
-    print(tab)
-    
+
+    submissions = TaskSubmission.objects.none()
+
     if tab == "assigned_by_me":
-        
         tasks = tasks.filter(
-            assigned_by__user= request.user
+            assigned_by__user=request.user
         )
 
-        
     elif tab == "assigned_to_me":
         tasks = tasks.filter(
-            assigned_to__user = request.user
+            assigned_to__user=request.user
         )
 
     elif tab == "submissions":
-        tasks = {}
-    else :
-        tasks = {}
+        tasks = Task.objects.none()
+
+        submissions = TaskSubmission.objects.filter(
+            task__assigned_by__user=request.user
+        ).select_related(
+            "task",
+            "task__project",
+            "task__assigned_by__user__profile",
+            "task__assigned_to__user__profile",
+        )
+
+    else:
+        tab = "assigned_by_me"
+        tasks = tasks.filter(
+            assigned_by__user=request.user
+        )
+
     task_counts = Task.objects.aggregate(
         assigned_by_me_count=Count(
             "pk",
@@ -366,17 +423,32 @@ def task_view(request):
             filter=Q(assigned_to__user=request.user),
         ),
     )
-    
-    context ={
+
+    context = {
         "projects": projects,
         "project_members_json": project_members_json,
-        "tab" : tab,
-        "tasks":tasks,
+        "tab": tab,
+        "tasks": tasks,
+        "submissions": submissions,
         **task_counts,
     }
-    return render(request,"task-management.html",context)
 
+    return render(request, "task-management.html", context)
+
+
+# # =============================
+# #   Review Submitted tasks
+# # ============================= 
+# @login_required(login_url="signin")
+# def review_submissions(request):
+    
+#     tab = request.GET.get("tab", "submissions")
     
     
+#     context = {
+#         "tab" : tab
+#     }
+    
+#     return render(request, "task-management.html", context)
 
     
