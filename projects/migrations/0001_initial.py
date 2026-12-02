@@ -26,7 +26,7 @@ class Migration(migrations.Migration):
                 ('team_size', models.PositiveBigIntegerField(default=1)),
                 ('deadline', models.DateField(blank=True, null=True)),
                 ('category', models.CharField(max_length=100)),
-                ('create_at', models.DateField(auto_now_add=True)),
+                ('created_at', models.DateField(auto_now_add=True)),
                 ('img', models.ImageField(blank=True, null=True, upload_to='images')),
                 ('owner_name', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='projects', to=settings.AUTH_USER_MODEL)),
                 ('required_skills', models.ManyToManyField(related_name='projects', to='accounts.skill')),
