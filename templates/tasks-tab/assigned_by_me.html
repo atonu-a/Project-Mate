@@ -16,13 +16,13 @@
 
         <div class="task-row__actions">
             <button type="button" class="btn-tonal task-row__toggle" aria-expanded="false"
-                aria-controls="task-details-{{ task.pk }}">
+                aria-controls="task-details-assigned-by-{{ task.pk }}">
                 View details
                 <i data-lucide="chevron-down" class="task-row__chevron"></i>
             </button>
         </div>
 
-        <div class="task-row__details" id="task-details-{{ task.pk }}" hidden>
+        <div class="task-row__details" id="task-details-assigned-by-{{ task.pk }}" hidden>
             <h4 class="task-row__details-title">Instructions</h4>
             <p class="task-row__details-text">{{ task.desc|linebreaksbr }}</p>
         </div>
