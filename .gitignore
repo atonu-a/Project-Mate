@@ -22,3 +22,16 @@ __pycache__/
 *.py[cod]
 venv/
 .venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+
+# Django
+db.sqlite3
+staticfiles/

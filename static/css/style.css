@@ -6379,7 +6379,6 @@ textarea::placeholder {
 
 .task-row {
   display: flex;
-  flex-direction: column;
   gap: 12px;
   padding: 16px;
   background: var(--color-surface);
@@ -6393,8 +6392,9 @@ textarea::placeholder {
 .task-row__details {
   flex-basis: 100%;
   margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding:4px 8px;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
 }
 
 .task-row__details[hidden] {
@@ -6405,16 +6405,26 @@ textarea::placeholder {
   margin: 0 0 6px;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-text);
 }
 
 .task-row__details-text {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.6;
-  color: #4b5563;
-  white-space: normal;
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
   overflow-wrap: anywhere; 
+}
+.url{
+  font-size: 0.9rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--color-primary);
+}
+.url:hover{
+  color: var(--color-primary-hover);
+  text-decoration: underline;
 }
 
 .task-row__chevron {

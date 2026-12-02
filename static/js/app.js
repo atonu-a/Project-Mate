@@ -591,8 +591,8 @@ document.addEventListener("click", (e) => {
   if (!btn) return;
 
   const details = document.getElementById(btn.getAttribute("aria-controls"));
-  const isOpen = btn.getAttribute("aria-expanded") === "true";
 
+  const isOpen = btn.getAttribute("aria-expanded") === "true";
   btn.setAttribute("aria-expanded", String(!isOpen));
   details.hidden = isOpen;
 });

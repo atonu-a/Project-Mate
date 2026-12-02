@@ -16,17 +16,17 @@
 
         <div class="task-row__actions">
             <button type="button" class="btn-tonal task-row__toggle" aria-expanded="false"
-                aria-controls="task-details-{{ task.pk }}">
+                aria-controls="task-details-assigned-to-{{ task.pk }}">
                 View details
                 <i data-lucide="chevron-down" class="task-row__chevron"></i>
             </button>
         </div>
 
-        <div class="task-row__details" id="task-details-{{ task.pk }}" hidden>
+        <div class="task-row__details" id="task-details-assigned-to-{{ task.pk }}" hidden>
             <h4 class="task-row__details-title">Instructions</h4>
             <p class="task-row__details-text">{{ task.desc|linebreaksbr }}</p>
             {% if task.status == "Assigned" or task.status == "Rejected" %}
-            <form class="form task-form" action="{% url 'task_submit' task.pk %}" method="post">
+            <form class="form task-form" action="{% url 'task_submit' task.id %}"  method="post">
                 {% csrf_token %}
                 <div class="form-field">
                     <label for="submission-desc-{{ task.pk }}" class="form-label">What did you complete?</label>
@@ -39,7 +39,7 @@
                 <button type="submit" class="btn-primary">Submit work</button>
             </form>
             {% elif task.status == "Submitted" %}
-            <p class="task-row__details-text">Submitted for review.</p>
+            <p class="category-badge">Submitted for review.</p>
             {% elif task.status == "Verified" %}
             <p class="task-row__details-text">This task has been verified.</p>
             {% endif %}

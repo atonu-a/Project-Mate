@@ -13,6 +13,7 @@ from accounts.models import Profile
 from accounts.views import signin
 from interactions.models import JoinRequest, Comment
 from interactions.utils import attach_comment_tree
+from realtime_actions.models import Notification
 from home.views import discover
 from django.db.models import Q, Exists, OuterRef, Count, Prefetch
 
@@ -305,52 +306,24 @@ def task_assign(request):
             request,
             f"Task assigned to {assigned_to.user.get_full_name() or assigned_to.user.username}",
         )
+        Notification.objects.create(
+            recipient=assigned_to.user,
+            actor=assigned_by.user,
+            project = project,
+            notification_type=Notification.NotificationType.NEW_TASK,
+            content=f"You have a new task from {assigned_by.user} on {project.title}",
+            target_url=f"/task-management/?tab=assigned_to_me",
+        )
         return redirect("task_view")
 
     return redirect("task_view")
 
 
-@login_required(login_url="signin")
-@require_POST
-def task_submit(request, task_id):
-    task = get_object_or_404(
-        Task,
-        pk=task_id,
-        assigned_to__user=request.user,
-    )
-
-    if task.status not in {"Assigned", "Rejected"}:
-        messages.error(request, "This task cannot be submitted again.")
-        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
-
-    desc = request.POST.get("desc", "").strip()
-    if not desc:
-        messages.error(request, "Please describe the work you completed.")
-        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
-
-    try:
-        url = forms.URLField(required=False, max_length=512).clean(
-            request.POST.get("url", "").strip()
-        )
-    except forms.ValidationError:
-        messages.error(request, "Please enter a valid submission URL.")
-        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
-
-    TaskSubmission.objects.create(
-        task=task,
-        desc=desc,
-        url=url or None,
-    )
-    task.status = "Submitted"
-    task.save(update_fields=["status"])
-    messages.success(request, "Your task submission has been sent for review.")
-    return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
 
 
 # =============================
 #   All Tasks
 # ============================= 
-
 @login_required(login_url="signin")
 def task_view(request):
     projects = Project.objects.filter(
@@ -436,19 +409,52 @@ def task_view(request):
     return render(request, "task-management.html", context)
 
 
-# # =============================
-# #   Review Submitted tasks
-# # ============================= 
-# @login_required(login_url="signin")
-# def review_submissions(request):
-    
-#     tab = request.GET.get("tab", "submissions")
-    
-    
-#     context = {
-#         "tab" : tab
-#     }
-    
-#     return render(request, "task-management.html", context)
+# ==============================
+#   Task Submissions
+# ==============================
+@login_required(login_url="signin")
+@require_POST
+def task_submit(request, task_id):
+    task = get_object_or_404(
+        Task,
+        pk=task_id,
+        assigned_to__user=request.user,
+    )
+
+    if task.status not in {"Assigned", "Rejected"}:
+        messages.error(request, "This task cannot be submitted again.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    desc = request.POST.get("desc", "").strip()
+    if not desc:
+        messages.error(request, "Please describe the work you completed.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    try:
+        url = forms.URLField(required=False, max_length=512).clean(
+            request.POST.get("url", "").strip()
+        )
+    except forms.ValidationError:
+        messages.error(request, "Please enter a valid submission URL.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    TaskSubmission.objects.create(
+        task=task,
+        desc=desc,
+        url=url or None,
+    )
+    task.status = "Submitted"
+    task.save(update_fields=["status"])
+    messages.success(request, "Your task submission has been sent for review.")
+    Notification.objects.create(
+        recipient=task.assigned_by.user,
+        actor=task.assigned_to.user,
+        project = task.project,
+        notification_type=Notification.NotificationType.TASK_SUBMISSION,
+        content=f"{task.assigned_to.user} has submitted your task.Check and review",
+        target_url=f"/task-management/?tab=submissions",
+    )
+    return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
 
     
