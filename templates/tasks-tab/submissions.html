@@ -24,13 +24,21 @@
             </p>
         </div>
 
-        <div class="task-row__details">
-            <h4>Submission</h4>
-            <p>{{ submission.desc|linebreaksbr }}</p>
+        <div class="task-row__actions">
+            <button type="button" class="btn-tonal task-row__toggle" aria-expanded="false"
+                aria-controls="task-details-submissions-{{ submission.pk }}">
+                View details
+                <i data-lucide="chevron-down" class="task-row__chevron"></i>
+            </button>
+        </div>
+
+        <div class="task-row__details" id="task-details-submissions-{{submission.pk}}" hidden>
+            <h4 class="task-row__details-title">Submission</h4>
+            <p class="task-row__details-text">{{ submission.desc|linebreaksbr }}</p>
 
             {% if submission.url %}
-            <a href="{{ submission.url }}" target="_blank">
-                View submitted URL
+            <a class="url" href="{{ submission.url }}" target="_blank">
+                <i>{{ submission.url }}</i>
             </a>
             {% endif %}
         </div>
@@ -38,6 +46,11 @@
     </article>
 
     {% empty %}
-    <p>Nothing to review.</p>
+    <div class="public-profile__empty">
+        <div class="empty-state__icon">
+            <i data-lucide="circle-off"></i>
+        </div>
+        <h3 class="empty-state__title">Nothing to show.</h3>
+    </div>
     {% endfor %}
 </div>
