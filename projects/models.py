@@ -100,6 +100,14 @@ class TaskSubmission(models.Model):
         return f"{self.task.assigned_to} --> {self.task.title}"
     
     
+class TaskFeedBack(models.Model):
+    submission = models.ForeignKey(TaskSubmission, on_delete=models.CASCADE, related_name="feedback")
+    feedback_msg = models.TextField()
     
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self) -> str:
+        return f"{self.feedback_msg[:5]} ->{self.submission.task.assigned_by.user}"
     
     
