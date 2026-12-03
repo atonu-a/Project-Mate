@@ -1,5 +1,4 @@
 from datetime import datetime, time
-
 from django import forms
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
@@ -8,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
-from .models import Project, ProjectMember, Task, TaskSubmission
+from .models import Project, ProjectMember, Task, TaskSubmission, TaskFeedBack
 from accounts.models import Profile
 from accounts.views import signin
 from interactions.models import JoinRequest, Comment
@@ -415,17 +414,15 @@ def task_view(request):
 @login_required(login_url="signin")
 @require_POST
 def task_submit(request, task_id):
+
     task = get_object_or_404(
         Task,
         pk=task_id,
         assigned_to__user=request.user,
     )
 
-    if task.status not in {"Assigned", "Rejected"}:
-        messages.error(request, "This task cannot be submitted again.")
-        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
-
     desc = request.POST.get("desc", "").strip()
+
     if not desc:
         messages.error(request, "Please describe the work you completed.")
         return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
@@ -438,23 +435,80 @@ def task_submit(request, task_id):
         messages.error(request, "Please enter a valid submission URL.")
         return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
 
-    TaskSubmission.objects.create(
+    submission, created = TaskSubmission.objects.get_or_create(
         task=task,
-        desc=desc,
-        url=url or None,
+        defaults={
+            "desc": desc,
+            "url": url or None,
+        }
     )
+
+    if not created:
+        submission.desc = desc
+        submission.url = url or None
+        submission.save(update_fields=["desc", "url"])
+
     task.status = "Submitted"
     task.save(update_fields=["status"])
-    messages.success(request, "Your task submission has been sent for review.")
+
+    messages.success(
+        request,
+        "Your task submission has been sent for review."
+    )
+
     Notification.objects.create(
         recipient=task.assigned_by.user,
-        actor=task.assigned_to.user,
-        project = task.project,
+        actor=request.user,
+        project=task.project,
         notification_type=Notification.NotificationType.TASK_SUBMISSION,
-        content=f"{task.assigned_to.user} has submitted your task.Check and review",
-        target_url=f"/task-management/?tab=submissions",
+        content=f"{task.assigned_to.user} has submitted your task. Check and review.",
+        target_url="/task-management/?tab=submissions",
     )
+
     return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
 
 
+
+@login_required(login_url="signin")    
+@require_POST
+def create_feedback(request,submission_id):
     
+    submission = get_object_or_404(TaskSubmission, pk = submission_id)
+    if request.user != submission.task.assigned_by.user:
+        messages.error(request, "You are not authorized to give feedback")
+        return redirect("task_view")
+
+    msg = request.POST.get("msg", "").strip()
+    status = request.POST.get("status")
+    if not msg:
+        messages.error(request, "Feedback cannot be empty.")
+        return redirect("task_view")
+    
+    feedback, created = TaskFeedBack.objects.get_or_create(
+        submission = submission,
+        feedback_msg = msg
+    )
+    
+    if not created:
+        feedback.feedback_msg=msg
+        feedback.save(update_fields=["feedback_msg"])
+        
+    submission.status = status
+    submission.save(update_fields=["status"])
+
+    Notification.objects.create(
+        recipient=submission.task.assigned_to.user,
+        actor=submission.task.assigned_by.user,
+        project = submission.task.project,
+        notification_type=Notification.NotificationType.FEEDBACK,
+        content=f"Project owner has given you feedback on {submission.task.title}. Check it out!",
+        target_url=f"/task-management/?tab=assigned_to_me",
+    )
+    messages.success(request, "Feedback has been sent.")
+    context = {
+        "feedback" : feedback
+    }
+    
+    return redirect(f"{reverse('task_view')}?tab=submissions")
+
+

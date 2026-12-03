@@ -88,18 +88,34 @@ class Task(models.Model):
     
 
 class TaskSubmission(models.Model):
-    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="submissions")
-    
+    STATUS = (
+        ('Pending', "Pending"),
+        ('Approved', "Approved"),
+        ('Request_Revision', "Request Revision"),
+        
+    )     
+        
+    task = models.OneToOneField(Task, on_delete=models.CASCADE, related_name="submissions")    
     desc = models.TextField()
     url = models.URLField(blank=True, null=True, max_length=512)
+    status = models.CharField(choices=STATUS, default="Pending")
     submitted_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     
     
     def __str__(self):
-        return f"{self.task.assigned_to} --> {self.task.title}"
+        return f"{self.task.assigned_to.user} --> {self.task.title}"
     
     
+class TaskFeedBack(models.Model):
+
     
+    submission = models.OneToOneField(TaskSubmission, on_delete=models.CASCADE, related_name="feedback")
+    feedback_msg = models.TextField()  
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self) -> str:
+        return f"{self.feedback_msg[:5]} ->{self.submission.task.assigned_by.user}"
     
     

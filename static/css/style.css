@@ -1067,10 +1067,25 @@ textarea::placeholder {
   transition: opacity 0.2s;
 }
 .btn-danger:hover {
-  background-color: transparent;
-  border: 1px solid var(--color-danger);
-  color: var(--color-danger);
-  box-sizing: border-box;
+  background: color-mix(in srgb, var(--color-danger) 85%, black);
+
+}
+
+.btn-danger:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-danger:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-secondary:hover {
@@ -6395,6 +6410,13 @@ textarea::placeholder {
   padding:4px 8px;
   border: 2px solid var(--color-border);
   border-radius: 8px;
+}
+.task-row__details .feedback {
+  border: 0;
+  background: var(--primary-10);
+  border: 1px solid var(--primary-50);
+  margin-bottom: 8px;
+  margin-top: 0;
 }
 
 .task-row__details[hidden] {
