@@ -41,6 +41,25 @@
                 <i>{{ submission.url }}</i>
             </a>
             {% endif %}
+
+
+            <!-- Send Feedback -->
+             <form method="post" action="{% url 'feedback' submission.id %}" class="form task-form">
+                {% csrf_token %}
+                <div class="form-field">
+                    <label for="review-{{ submission.pk }}" class="form-label">
+                        Give Feedback
+                    </label>
+                    <textarea name="msg" id="review-{{ submission.pk }}" class="form-input" required>{{ submission.feedback.feedback_msg }}</textarea>
+                </div>
+
+                <div class="">
+                <button name="status" type="submit" value="Request Revision" class="btn-danger">Request Revision</button>
+                <button name="status" value="Approved" type="submit"  class="btn-primary">Approve</button>
+                </div>
+
+
+             </form>
         </div>
 
     </article>

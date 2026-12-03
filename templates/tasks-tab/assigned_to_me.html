@@ -2,7 +2,17 @@
     {% for task in tasks %}
     <article class="task-row">
         <div class="task-row__main">
-            <div class="task-row__title-row"></div>
+            <div class="task-row__title-row">
+
+                <span class="task-status 
+                {% if task.submissions.status == "Approved" %}
+                task-status--done
+                {% else %}
+                task-status--revision
+                {% endif %}
+                ">{{ task.submissions.status }}</span>
+
+            </div>
             <h3 class="task-row__title">{{ task.title }}</h3>
             <p class="task-row__meta">
                 <span class="chip">{{ task.project.title }}</span>
@@ -23,26 +33,29 @@
         </div>
 
         <div class="task-row__details" id="task-details-assigned-to-{{ task.pk }}" hidden>
+            {% if task.submissions.feedback %}
+
+            <h4 class="task-row__details-title">Feedback</h4>
+            <div class="task-row__details feedback">
+                <p class="task-row__details-text">{{ task.submissions.feedback.feedback_msg|linebreaksbr }}</p>
+            </div>
+            {% else %}
+            {% endif %}
             <h4 class="task-row__details-title">Instructions</h4>
             <p class="task-row__details-text">{{ task.desc|linebreaksbr }}</p>
-            {% if task.status == "Assigned" or task.status == "Rejected" %}
             <form class="form task-form" action="{% url 'task_submit' task.id %}"  method="post">
                 {% csrf_token %}
                 <div class="form-field">
                     <label for="submission-desc-{{ task.pk }}" class="form-label">What did you complete?</label>
-                    <textarea id="submission-desc-{{ task.pk }}" name="desc" rows="3" required class="form-input"></textarea>
+                    <textarea id="submission-desc-{{ task.pk }}" name="desc" rows="3" required class="form-input">{{ task.submissions.desc|default:"" }}</textarea>
                 </div>
                 <div class="form-field">
                     <label for="submission-url-{{ task.pk }}" class="form-label">Submission URL (optional)</label>
-                    <input id="submission-url-{{ task.pk }}" name="url" type="url" maxlength="512" class="form-input" />
+                    <input id="submission-url-{{ task.pk }}" name="url" type="url" maxlength="512" class="form-input" value="{{ task.submissions.url|default:"" }}" />
                 </div>
                 <button type="submit" class="btn-primary">Submit work</button>
             </form>
-            {% elif task.status == "Submitted" %}
-            <p class="category-badge">Submitted for review.</p>
-            {% elif task.status == "Verified" %}
-            <p class="task-row__details-text">This task has been verified.</p>
-            {% endif %}
+
         </div>
     </article>
     {% empty %}
