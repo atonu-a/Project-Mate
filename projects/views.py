@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 from .models import Project, ProjectMember, Task, TaskSubmission, TaskFeedBack
 from accounts.models import Profile
 from accounts.views import signin
-from interactions.models import JoinRequest, Comment
+from interactions.models import JoinRequest, Comment, CommentLike
 from interactions.utils import attach_comment_tree
 from realtime_actions.models import Notification
 from home.views import discover
@@ -22,7 +22,7 @@ from django.db.models import Q, Exists, OuterRef, Count, Prefetch
 #       Project Details
 # ======================
 def project_detail(request, slug):
-    user = request.user if request.user.is_authenticated else False
+    user = request.user if request.user.is_authenticated else None
     join_request = JoinRequest.objects.filter(
         project=OuterRef("pk"),
         user = user
@@ -39,7 +39,13 @@ def project_detail(request, slug):
                 queryset=Comment.objects.select_related(
                     "user", "user__profile"
                 ).annotate(
-                    likes_count=Count("likes", distinct=True)
+                    likes_count=Count("likes", distinct=True),
+                    is_liked=Exists(
+                        CommentLike.objects.filter(
+                            comment=OuterRef("pk"),
+                            user=user,
+                        )
+                    ),
                     ).order_by("created_at"),
                 to_attr="all_comments"
             )

@@ -41,12 +41,9 @@
       <!-- Comment Like -->
       <form action="{% url 'like_comment' comment.id %}" class="comment__action comment-like-form" method="post">
         {% csrf_token %}
-        <button class="comment__action reaction
-        {% if comment.is_liked %}
-        is-liked
+        <button class="comment__action reaction {% if comment.is_liked %} is-liked
         {% else %}
-        {% endif %}
-        "><i data-lucide="heart" class="comment__reactions-icon"></i><span class="like-count">
+        {% endif %}"><i data-lucide="heart" class="comment__reactions-icon"></i><span class="like-count">
         {% if comment.likes_count > 0 %}
         {{ comment.likes_count }}
         {% else %}

@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from accounts.models import Profile
 from projects.models import Project, ProjectMember
-from interactions.models import JoinRequest, Follow, Like, Save, Comment
+from interactions.models import JoinRequest, Follow, Like, Save, Comment, CommentLike
 from interactions.utils import attach_comment_tree
 from django.contrib.auth.models import User
 from django.contrib.postgres.search import SearchQuery, SearchVector, SearchRank
@@ -25,6 +25,14 @@ def get_posts(owner_name = None, following = None, recommended = None, limit = N
             queryset=Comment.objects.select_related(
                 "user",
                 "user__profile"
+            ).annotate(
+                likes_count=Count("likes", distinct=True),
+                is_liked=Exists(
+                    CommentLike.objects.filter(
+                        comment=OuterRef("pk"),
+                        user=user,
+                    )
+                ),
             ).order_by("created_at"),
             to_attr="all_comments"
         )
