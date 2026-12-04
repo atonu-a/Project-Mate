@@ -1,0 +1,115 @@
+<div class="task-list">
+    {% for task in tasks %}
+    <article class="task-row">
+        <div class="task-row__main">
+            <div class="task-row__title-row">
+
+                <span class="task-status 
+                {% if task.submissions.status == "Approved" %}
+                task-status--done
+                {% else %}
+                task-status--revision
+                {% endif %}
+                ">{{ task.submissions.status }}</span>
+
+            </div>
+            <h3 class="task-row__title">{{ task.title }}</h3>
+            <p class="task-row__meta">
+                <span class="chip">{{ task.project.title }}</span>
+                <span class="task-row__assignee">
+                    <img src="{{ task.assigned_by.user.profile.profile_pic_url }}" alt="" class="task-row__avatar" />
+                    From {{ task.assigned_by.user.get_full_name }}
+                </span>
+                <span class="deadline"><i data-lucide="calendar" class="deadline__icon"></i>{{ task.deadline }}</span>
+            </p>
+        </div>
+
+        <div class="task-row__actions">
+            <button type="button" class="btn-tonal task-row__toggle" aria-expanded="false"
+                aria-controls="task-details-assigned-to-{{ task.pk }}">
+                View details
+                <i data-lucide="chevron-down" class="task-row__chevron"></i>
+            </button>
+        </div>
+
+        <div class="task-row__details" id="task-details-assigned-to-{{ task.pk }}" hidden>
+            {% if task.submissions.feedback %}
+
+            <h4 class="task-row__details-title">Feedback</h4>
+            <div class="task-row__details feedback">
+                <p class="task-row__details-text">{{ task.submissions.feedback.feedback_msg|linebreaksbr }}</p>
+            </div>
+            {% else %}
+            {% endif %}
+            <h4 class="task-row__details-title">Instructions</h4>
+            <p class="task-row__details-text">{{ task.desc|linebreaksbr }}</p>
+            <form class="form task-form" action="{% url 'task_submit' task.id %}"  method="post">
+                {% csrf_token %}
+                <div class="form-field">
+                    <label for="submission-desc-{{ task.pk }}" class="form-label">What did you complete?</label>
+                    <textarea id="submission-desc-{{ task.pk }}" name="desc" rows="3" required class="form-input">{{ task.submissions.desc|default:"" }}</textarea>
+                </div>
+                <div class="form-field">
+                    <label for="submission-url-{{ task.pk }}" class="form-label">Submission URL (optional)</label>
+                    <input id="submission-url-{{ task.pk }}" name="url" type="url" maxlength="512" class="form-input" value="{{ task.submissions.url|default:"" }}" />
+                </div>
+                <button type="submit" class="btn-primary">Submit work</button>
+            </form>
+
+        </div>
+    </article>
+    {% empty %}
+    <div class="public-profile__empty">
+        <div class="empty-state__icon">
+            <i data-lucide="circle-off"></i>
+        </div>
+        <h3 class="empty-state__title">Nothing to show.</h3>
+    </div>
+    {% endfor %}
+
+    {% comment %} <article class="task-row">
+        <div class="task-row__main">
+            <div class="task-row__title-row">
+                <span class="task-status task-status--revision">Needs revision</span>
+                <span class="task-priority task-priority--medium">Medium</span>
+            </div>
+            <h3 class="task-row__title">Fix mobile layout of the feed</h3>
+            <p class="task-row__meta">
+                <span class="chip">EcoRoute</span>
+                <span class="task-row__assignee">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
+                        alt="" class="task-row__avatar" />
+                    From Julian Vance
+                </span>
+                <span class="deadline"><i data-lucide="calendar" class="deadline__icon"></i>Dec 02, 2026</span>
+            </p>
+        </div>
+        <div class="task-row__actions">
+            <a href="#" class="btn-tonal">View details</a>
+            <button type="button" class="btn-primary btn-sm">Submit work</button>
+        </div>
+    </article>
+
+    <article class="task-row">
+        <div class="task-row__main">
+            <div class="task-row__title-row">
+                <span class="task-status task-status--todo">To do</span>
+                <span class="task-priority task-priority--low">Low</span>
+            </div>
+            <h3 class="task-row__title">Draft the FAQ answers</h3>
+            <p class="task-row__meta">
+                <span class="chip">TeamNest Web</span>
+                <span class="task-row__assignee">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+                        alt="" class="task-row__avatar" />
+                    From Elena Rostova
+                </span>
+                <span class="deadline"><i data-lucide="calendar" class="deadline__icon"></i>Dec 15, 2026</span>
+            </p>
+        </div>
+        <div class="task-row__actions">
+            <a href="#" class="btn-tonal">View details</a>
+            <button type="button" class="btn-primary btn-sm">Submit work</button>
+        </div>
+    </article> {% endcomment %}
+</div>

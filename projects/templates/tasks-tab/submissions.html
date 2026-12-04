@@ -1,0 +1,75 @@
+<div class="task-list">
+    {% for submission in submissions %}
+    <article class="task-row">
+
+        <div class="task-row__main">
+            <h3 class="task-row__title">
+                {{ submission.task.title }}
+            </h3>
+
+            <p class="task-row__meta">
+                <span class="chip">
+                    {{ submission.task.project.title }}
+                </span>
+
+                <span class="task-row__assignee">
+                    <img src="{{ submission.task.assigned_to.user.profile.profile_pic_url }}"
+                        class="task-row__avatar" />
+                    From {{ submission.task.assigned_to.user.get_full_name }}
+                </span>
+
+                <span class="deadline">
+                    {{ submission.submitted_at }}
+                </span>
+            </p>
+        </div>
+
+        <div class="task-row__actions">
+            <button type="button" class="btn-tonal task-row__toggle" aria-expanded="false"
+                aria-controls="task-details-submissions-{{ submission.pk }}">
+                View details
+                <i data-lucide="chevron-down" class="task-row__chevron"></i>
+            </button>
+        </div>
+
+        <div class="task-row__details" id="task-details-submissions-{{submission.pk}}" hidden>
+            <h4 class="task-row__details-title">Submission</h4>
+            <p class="task-row__details-text">{{ submission.desc|linebreaksbr }}</p>
+
+            {% if submission.url %}
+            <a class="url" href="{{ submission.url }}" target="_blank">
+                <i>{{ submission.url }}</i>
+            </a>
+            {% endif %}
+
+
+            <!-- Send Feedback -->
+             <form method="post" action="{% url 'feedback' submission.id %}" class="form task-form">
+                {% csrf_token %}
+                <div class="form-field">
+                    <label for="review-{{ submission.pk }}" class="form-label">
+                        Give Feedback
+                    </label>
+                    <textarea name="msg" id="review-{{ submission.pk }}" class="form-input" required>{{ submission.feedback.feedback_msg }}</textarea>
+                </div>
+
+                <div class="">
+                <button name="status" type="submit" value="Request Revision" class="btn-danger">Request Revision</button>
+                <button name="status" value="Approved" type="submit"  class="btn-primary">Approve</button>
+                </div>
+
+
+             </form>
+        </div>
+
+    </article>
+
+    {% empty %}
+    <div class="public-profile__empty">
+        <div class="empty-state__icon">
+            <i data-lucide="circle-off"></i>
+        </div>
+        <h3 class="empty-state__title">Nothing to show.</h3>
+    </div>
+    {% endfor %}
+</div>

@@ -1,16 +1,18 @@
 from datetime import datetime, time
-
+from django import forms
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
-from .models import Project, ProjectMember, Task
+from django.views.decorators.http import require_POST
+from .models import Project, ProjectMember, Task, TaskSubmission, TaskFeedBack
 from accounts.models import Profile
 from accounts.views import signin
 from interactions.models import JoinRequest, Comment
 from interactions.utils import attach_comment_tree
+from realtime_actions.models import Notification
 from home.views import discover
 from django.db.models import Q, Exists, OuterRef, Count, Prefetch
 
@@ -254,7 +256,9 @@ def my_projects(request):
     return render(request, 'my-projects.html', context)
 
 
-
+# =============================
+#   Assign Tasks to others 
+# =============================  
 @login_required(login_url="signin")
 def task_assign(request):
     if request.method == "POST":
@@ -301,45 +305,210 @@ def task_assign(request):
             request,
             f"Task assigned to {assigned_to.user.get_full_name() or assigned_to.user.username}",
         )
+        Notification.objects.create(
+            recipient=assigned_to.user,
+            actor=assigned_by.user,
+            project = project,
+            notification_type=Notification.NotificationType.NEW_TASK,
+            content=f"You have a new task from {assigned_by.user} on {project.title}",
+            target_url=f"/task-management/?tab=assigned_to_me",
+        )
         return redirect("task_view")
 
     return redirect("task_view")
 
 
 
+
+# =============================
+#   All Tasks
+# ============================= 
 @login_required(login_url="signin")
 def task_view(request):
     projects = Project.objects.filter(
         owner_name=request.user
     ).prefetch_related(
-        "members__user",
-        # "members__user__profile"
+        Prefetch(
+            "members",
+            queryset=ProjectMember.objects.exclude(
+                user=request.user
+            ).select_related("user")
+        )
     )
 
     project_members_json = {}
+
     for project in projects:
         project_members_json[str(project.pk)] = [
             {
                 "id": member.pk,
                 "name": member.user.get_full_name() or member.user.username,
             }
-            for member in project.members.exclude(user = request.user).select_related("user")
+            for member in project.members.all()
         ]
+
+    tab = request.GET.get("tab", "assigned_by_me")
+
     tasks = Task.objects.select_related(
-        "project",   
+        "project",
+        "assigned_by__user",
+        "assigned_to__user",
     )
-    tasks = tasks.filter(
-        assigned_by__user = request.user
+
+    submissions = TaskSubmission.objects.none()
+
+    if tab == "assigned_by_me":
+        tasks = tasks.filter(
+            assigned_by__user=request.user
+        )
+
+    elif tab == "assigned_to_me":
+        tasks = tasks.filter(
+            assigned_to__user=request.user
+        )
+
+    elif tab == "submissions":
+        tasks = Task.objects.none()
+
+        submissions = TaskSubmission.objects.filter(
+            task__assigned_by__user=request.user
+        ).select_related(
+            "task",
+            "task__project",
+            "task__assigned_by__user__profile",
+            "task__assigned_to__user__profile",
+        )
+
+    else:
+        tab = "assigned_by_me"
+        tasks = tasks.filter(
+            assigned_by__user=request.user
+        )
+
+    task_counts = Task.objects.aggregate(
+        assigned_by_me_count=Count(
+            "pk",
+            filter=Q(assigned_by__user=request.user),
+        ),
+        assigned_to_me_count=Count(
+            "pk",
+            filter=Q(assigned_to__user=request.user),
+        ),
     )
-    
-    context ={
+
+    context = {
         "projects": projects,
         "project_members_json": project_members_json,
-        "tasks":tasks
+        "tab": tab,
+        "tasks": tasks,
+        "submissions": submissions,
+        **task_counts,
     }
-    return render(request,"task-management.html",context)
 
-    
-    
+    return render(request, "task-management.html", context)
 
+
+# ==============================
+#   Task Submissions
+# ==============================
+@login_required(login_url="signin")
+@require_POST
+def task_submit(request, task_id):
+
+    task = get_object_or_404(
+        Task,
+        pk=task_id,
+        assigned_to__user=request.user,
+    )
+
+    desc = request.POST.get("desc", "").strip()
+
+    if not desc:
+        messages.error(request, "Please describe the work you completed.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    try:
+        url = forms.URLField(required=False, max_length=512).clean(
+            request.POST.get("url", "").strip()
+        )
+    except forms.ValidationError:
+        messages.error(request, "Please enter a valid submission URL.")
+        return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+    submission, created = TaskSubmission.objects.get_or_create(
+        task=task,
+        defaults={
+            "desc": desc,
+            "url": url or None,
+        }
+    )
+
+    if not created:
+        submission.desc = desc
+        submission.url = url or None
+        submission.save(update_fields=["desc", "url"])
+
+    task.status = "Submitted"
+    task.save(update_fields=["status"])
+
+    messages.success(
+        request,
+        "Your task submission has been sent for review."
+    )
+
+    Notification.objects.create(
+        recipient=task.assigned_by.user,
+        actor=request.user,
+        project=task.project,
+        notification_type=Notification.NotificationType.TASK_SUBMISSION,
+        content=f"{task.assigned_to.user} has submitted your task. Check and review.",
+        target_url="/task-management/?tab=submissions",
+    )
+
+    return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
+
+
+
+@login_required(login_url="signin")    
+@require_POST
+def create_feedback(request,submission_id):
     
+    submission = get_object_or_404(TaskSubmission, pk = submission_id)
+    if request.user != submission.task.assigned_by.user:
+        messages.error(request, "You are not authorized to give feedback")
+        return redirect("task_view")
+
+    msg = request.POST.get("msg", "").strip()
+    status = request.POST.get("status")
+    if not msg:
+        messages.error(request, "Feedback cannot be empty.")
+        return redirect("task_view")
+    
+    feedback, created = TaskFeedBack.objects.get_or_create(
+        submission = submission,
+        feedback_msg = msg
+    )
+    
+    if not created:
+        feedback.feedback_msg=msg
+        feedback.save(update_fields=["feedback_msg"])
+        
+    submission.status = status
+    submission.save(update_fields=["status"])
+
+    Notification.objects.create(
+        recipient=submission.task.assigned_to.user,
+        actor=submission.task.assigned_by.user,
+        project = submission.task.project,
+        notification_type=Notification.NotificationType.FEEDBACK,
+        content=f"Project owner has given you feedback on {submission.task.title}. Check it out!",
+        target_url=f"/task-management/?tab=assigned_to_me",
+    )
+    messages.success(request, "Feedback has been sent.")
+    context = {
+        "feedback" : feedback
+    }
+    
+    return redirect(f"{reverse('task_view')}?tab=submissions")
+
+

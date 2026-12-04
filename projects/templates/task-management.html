@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block main %}
+  <main class="page-main page-main--wide">
+    <!-- Header -->
+    <div class="page-header task-header">
+      <div>
+        <h1 class="page-title">Task Management</h1>
+        <p class="page-subtitle">Track what you've delegated, what's on your plate, and what's waiting for review.</p>
+      </div>
+      <button type="button" class="btn-primary" onclick="openTaskModal()">
+        <i data-lucide="plus" class="btn-icon"></i>
+        <span>Create Task</span>
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="search-tabs">
+      {% comment %} <button type="button" class="search-tab is-active" onclick="switchSearchTab(this, 'tabAssignedByMe')">Assigned by Me <span class="search-tab__count">{{ assigned_by_me_count }}</span></button>
+      <button type="button" class="search-tab" onclick="switchSearchTab(this, 'tabAssignedToMe')">Assigned to Me <span class="search-tab__count">{{ assigned_to_me_count }}</span></button>
+      <button type="button" class="search-tab" onclick="switchSearchTab(this, 'tabReview')">Review <span class="search-tab__count">0</span></button> {% endcomment %}
+      <a href="?tab=assigned_by_me" class="search-tab 
+        {% if tab == 'assigned_by_me' %} 
+        is-active
+        {% endif %}">
+        Assigned By Me
+        <span class="search-tab__count">{{ assigned_by_me_count }}</span>
+      </a>
+      <a href="?tab=assigned_to_me" class="search-tab 
+        {% if tab == 'assigned_to_me' %} 
+        is-active
+        {% endif %}">Assigned To Me<span class="search-tab__count">{{ assigned_to_me_count }}</span></a>
+      <a href="?tab=submissions" class="search-tab 
+        {% if tab == 'submissions' %} 
+        is-active
+        {% endif %}">Submissions</a>
+    </div>
+
+    <!-- ===== Tab 1: Assigned by Me ===== -->
+    <div id="tabAssignedByMe" class="search-panel{% if tab == 'assigned_by_me' %} is-active{% endif %}">
+      <!--     
+        <form class="task-toolbar" role="search" onsubmit="return false;">
+            <input type="search" placeholder="Search tasks..." class="form-input task-toolbar__search"
+                aria-label="Search tasks">
+            <select class="form-input task-toolbar__filter" aria-label="Filter by status">
+                <option>All statuses</option>
+                <option>To do</option>
+                <option>In progress</option>
+                <option>Submitted</option>
+                <option>Done</option>
+            </select>
+        </form>     -->
+
+        {% include "tasks-tab/assigned_by_me.html" %}
+
+    </div>
+
+    <!-- ===== Tab 2: Assigned to Me ===== -->
+    <div id="tabAssignedToMe" class="search-panel{% if tab == 'assigned_to_me' %} is-active{% endif %}">
+      {% comment %} <form class="task-toolbar" role="search" onsubmit="return false;">
+        <input type="search" placeholder="Search your tasks..." class="form-input task-toolbar__search" aria-label="Search your tasks" />
+        <select class="form-input task-toolbar__filter" aria-label="Filter by status">
+          <option>All statuses</option>
+          <option>To do</option>
+          <option>In progress</option>
+          <option>Needs revision</option>
+          <option>Done</option>
+        </select>
+      </form> {% endcomment %}
+
+      {% include "tasks-tab/assigned_to_me.html" %}
+    </div>
+
+    <!-- ===== Tab 3: Review ===== -->
+    <div id="tabReview" class="search-panel{% if tab == 'submissions' %} is-active{% endif %}">
+      {% comment %} <form class="task-toolbar" role="search" onsubmit="return false;">
+        <input type="search" placeholder="Search submissions..." class="form-input task-toolbar__search" aria-label="Search submissions" />
+      </form> {% endcomment %}
+
+      {% include "tasks-tab/submissions.html" %}
+    </div>
+  </main>
+
+  {% include 'modals/create-task.html' %}
+{% endblock %}

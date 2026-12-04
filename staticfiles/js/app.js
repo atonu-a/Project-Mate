@@ -149,203 +149,6 @@ function showToast(message, type = "success") {
   }, 3500);
 }
 
-/* ---------- Like, Save Post Without Page Refreshing ---------- */
-document.addEventListener("submit", async (e) => {
-  const form = e.target;
-
-  if (
-    !form.classList.contains("like-form") &&
-    !form.classList.contains("save-form") &&
-    !form.classList.contains("comment-form")
-  ) {
-    return;
-  }
-  e.preventDefault();
-
-  // Like Form Logic
-  if (form.classList.contains("like-form")) {
-    const response = await fetch(form.action, {
-      method: "POST",
-      headers: {
-        "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value,
-      },
-    });
-    const data = await response.json();
-    if (data.login_required) {
-      window.location.href = data.login_url;
-      return;
-    }
-    if (!data.success) {
-      showToast(data.message);
-      return;
-    }
-    const btn = form.querySelector(".reaction");
-    const count = form.querySelector(".like-count");
-
-    if (data.liked) {
-      btn.classList.add("is-liked");
-    } else {
-      btn.classList.remove("is-liked");
-    }
-    if (data.likes_count == 0) {
-      count.textContent = `Like`;
-    } else if (data.likes_count == 1) {
-      count.textContent = `${data.likes_count} like`;
-    } else {
-      count.textContent = `${data.likes_count} likes`;
-    }
-  }
-
-  //  Save Form Logic
-  if (form.classList.contains("save-form")) {
-    const res = await fetch(form.action, {
-      method: "POST",
-      headers: {
-        "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value,
-      },
-    });
-    const save_data = await res.json();
-    if (save_data.login_required) {
-      window.location.href = save_data.login_url;
-      return;
-    }
-
-    if (!save_data.success) {
-      showToast(save_data.message);
-      return;
-    }
-    const save_btn = form.querySelector(".save-btn");
-    if (save_data.saved) {
-      showToast(save_data.msg);
-      save_btn.innerHTML = `<i class="fa-solid fa-bookmark"></i> Unsave`;
-    } else {
-      showToast(save_data.msg);
-      save_btn.innerHTML = `<i class="fa-regular fa-bookmark"></i> Save`;
-    }
-  }
-
-  // Comment Form Logic
-
-  if (form.classList.contains("comment-form")) {
-    const input = form.querySelector(".comment-composer__input");
-    const text = input.value.trim();
-
-    if (!text) return;
-
-    try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value,
-        },
-        body: new FormData(form),
-      });
-
-      const data = await response.json();
-
-      if (data.login_required) {
-        window.location.href = data.login_url;
-        return;
-      }
-
-      if (!response.ok || !data.success) {
-        showToast(data.error || "Comment could not be submitted.");
-        return;
-      }
-
-      const commentData = data.comment;
-      const list = form.nextElementSibling;
-
-      if (!list) {
-        console.error("Comment list not found.");
-        return;
-      }
-
-      const comment = document.createElement("div");
-      comment.className = "comment";
-
-      comment.innerHTML = `
-      <img
-        src="${commentData.profile_pic || "/static/images/default-avatar.png"}"
-        alt="${commentData.full_name}"
-        class="comment__avatar"
-      >
-      <div class="comment__body">
-        <div class="comment__bubble">
-          <h4 class="comment__name"></h4>
-          <p class="comment__text"></p>
-        </div>
-        <div class="comment__meta">
-
-          <span class="comment__time">${commentData.created_at}</span>
-        </div>
-      </div>
-    `;
-
-      comment.querySelector(".comment__name").textContent =
-        commentData.full_name;
-
-      comment.querySelector(".comment__text").textContent =
-        commentData.commented_text;
-
-      list.prepend(comment);
-
-      input.value = "";
-    } catch (error) {
-      console.error("Comment submission failed:", error);
-      showToast("Something went wrong. Please try again.");
-    }
-  }
-});
-
-
-// Timestamp formatting for comments
-function formatCommentTime(timestamp) {
-  const createdAt = new Date(timestamp);
-  const now = new Date();
-
-  const diffMs = now - createdAt;
-  const diffHours = diffMs / (1000 * 60 * 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (Number.isNaN(createdAt.getTime()) || diffMs < 0) {
-    return "";
-  }
-
-  if (diffHours < 24) {
-    return createdAt.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-  }
-
-  if (diffDays <= 7) {
-    return `${diffDays}d`;
-  }
-
-  return createdAt.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-  });
-}
-
-
-/* ---------- Opening Comment Section ---------- */
-function toggleComments(btn) {
-  const post = btn.closest(".post");
-  if (!post) return;
-  const panel = post.querySelector(".post__comments");
-  if (!panel) return;
-
-  panel.classList.toggle("is-open");
-
-  if (panel.classList.contains("is-open")) {
-    const input = panel.querySelector(".comment-composer__input");
-    if (input) input.focus();
-  }
-}
-
 
 /* ---------- Join requests ---------- */
 // Called from the Accept / Reject buttons on requests.html
@@ -411,22 +214,33 @@ function toggleFieldChip(button) {
   document.getElementById("selectedFields").value = selectedFields.join(",");
 }
 
+// Opening Preloader
+// window.addEventListener("load", () => {
+//   try {
+//     const preloader = document.getElementById("preloader");
 
+//     // Add the hidden class to trigger the smooth CSS transition
+//     preloader.classList.add("preloader-hidden");
 
-// Preloader
-window.addEventListener("load", () => {
-  try {
-    const preloader = document.getElementById("preloader");
+//     // Optional: Completely remove the element from the DOM after the animation finishes
+//     setTimeout(() => {
+//       preloader.remove();
+//     }, 500);
+//   } catch {}
+// });
 
-    // Add the hidden class to trigger the smooth CSS transition
-    preloader.classList.add("preloader-hidden");
+const preloader = document.getElementById("preloader");
 
-    // Optional: Completely remove the element from the DOM after the animation finishes
+if (!sessionStorage.getItem("introShown")) {
+  window.addEventListener("load", function () {
     setTimeout(() => {
-      preloader.remove();
-    }, 200);
-  } catch {}
-});
+      preloader.classList.add("hide");
+      sessionStorage.setItem("introShown", "true");
+    }, 2000);
+  });
+} else {
+  preloader.classList.add("hide");
+}
 
 // Loading buttons
 document.addEventListener("DOMContentLoaded", function () {
@@ -441,7 +255,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         btn.innerHTML = `
                    <span class="spinner spinner--sm spinner--on-primary" role="status" aria-hidden="true"></span>
-                    ${btnTxt}
+
                 `;
         btn.disabled = true;
       });
@@ -651,38 +465,6 @@ try {
   });
 } catch (error) {}
 
-// Project delete modal open
-function openModal(slug) {
-  const modal = document.getElementById(`delete-modal-${slug}`);
-  if (modal) {
-    modal.style.display = "block";
-  }
-}
-// Project delete modal close
-function closeModal(slug) {
-  const modal = document.getElementById(`delete-modal-${slug}`);
-  if (modal) {
-    modal.style.display = "none";
-  }
-}
-
-// join request message modal open
-function openMsgModal(slug) {
-  const modal = document.getElementById(`send-msg-modal-${slug}`);
-  console.log("got it");
-  if (modal) {
-    modal.style.display = "block";
-  }
-}
-
-// send request msg modal close
-function closeMsgModal(slug) {
-  const modal = document.getElementById(`send-msg-modal-${slug}`);
-  if (modal) {
-    modal.style.display = "none";
-  }
-}
-
 function removeFromSaved(btn) {
   const card = btn.closest(".spotlight-card");
   if (!card) return;
@@ -714,4 +496,103 @@ document.addEventListener("click", async (e) => {
     showToast("Unable to copy link. Please try again.");
     console.error("Clipboard error:", error);
   }
+});
+
+function toggleFaq(btn) {
+  const item = btn.closest(".faq-item");
+  if (item) item.classList.toggle("is-open");
+}
+
+// Connections Page
+function switchSearchTab(tabBtn, panelId) {
+  if (!tabBtn) return;
+  const tabsWrap = tabBtn.closest(".search-tabs");
+  const panelsWrap = tabsWrap ? tabsWrap.parentElement : document;
+  if (tabsWrap)
+    tabsWrap
+      .querySelectorAll(".search-tab")
+      .forEach((t) => t.classList.remove("is-active"));
+  tabBtn.classList.add("is-active");
+  panelsWrap
+    .querySelectorAll(".search-panel")
+    .forEach((p) => p.classList.remove("is-active"));
+  const panel = document.getElementById(panelId);
+  if (panel) panel.classList.add("is-active");
+
+
+  const tabNames = {
+    tabAssignedByMe : "assigned_by_me",
+    tabAssignedToMe: "assigned_to_me",
+    tabReview : "review"
+  };
+
+  const tab = tabNames[panelId];
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("tab", tab);
+  window.history.replaceState({}, "", url);
+}
+
+
+/* Comments more action toggle button */
+try{
+  const containers = document.querySelectorAll(".comment--more__container");
+
+  containers.forEach((container) =>{
+    const btn = container.querySelector("button")
+    const dropdown = container.querySelector(".comment--more__actions");
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle("hide");
+    });
+
+    document.addEventListener("click", () =>{
+      dropdown.classList.add("hide");
+    });
+  });
+
+}
+catch (error) {
+  console.error("something went's wrong")
+}
+
+
+// Comments editing system
+
+function startEditComment(btn) {
+  console.log("function called")
+  const comment = btn.closest('.comment');
+  const bubble = comment.querySelector(':scope > .comment__body > .comment__bubble');
+  const text = bubble.querySelector('.comment__text');
+  const form = bubble.querySelector('.comment__edit-form');
+
+  // comment.querySelector('.comment__menu-list').hidden = true;
+  text.hidden = true;
+  form.hidden = false;
+  const input = form.querySelector('textarea');
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+function cancelEditComment(btn) {
+  const bubble = btn.closest('.comment__bubble');
+  bubble.querySelector('.comment__text').hidden = false;
+  const form = bubble.querySelector('.comment__edit-form');
+  form.querySelector('textarea').value = bubble.querySelector('.comment__text').textContent.trim();
+  form.hidden = true;
+}
+
+
+
+// Task Details TOggle
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".task-row__toggle");
+  if (!btn) return;
+
+  const details = document.getElementById(btn.getAttribute("aria-controls"));
+
+  const isOpen = btn.getAttribute("aria-expanded") === "true";
+  btn.setAttribute("aria-expanded", String(!isOpen));
+  details.hidden = isOpen;
 });

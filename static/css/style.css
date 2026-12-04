@@ -1067,10 +1067,25 @@ textarea::placeholder {
   transition: opacity 0.2s;
 }
 .btn-danger:hover {
-  background-color: transparent;
-  border: 1px solid var(--color-danger);
-  color: var(--color-danger);
-  box-sizing: border-box;
+  background: color-mix(in srgb, var(--color-danger) 85%, black);
+
+}
+
+.btn-danger:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-danger:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-secondary:hover {
@@ -6379,7 +6394,6 @@ textarea::placeholder {
 
 .task-row {
   display: flex;
-  flex-direction: column;
   gap: 12px;
   padding: 16px;
   background: var(--color-surface);
@@ -6387,8 +6401,65 @@ textarea::placeholder {
   border-left: 4px solid var(--color-border);
   border-radius: 16px;
   min-width: 0;
+  flex-wrap: wrap;
 }
 
+.task-row__details {
+  flex-basis: 100%;
+  margin-top: 12px;
+  padding:4px 8px;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+}
+.task-row__details .feedback {
+  border: 0;
+  background: var(--primary-10);
+  border: 1px solid var(--primary-50);
+  margin-bottom: 8px;
+  margin-top: 0;
+}
+
+.task-row__details[hidden] {
+  display: none;
+}
+
+.task-row__details-title {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.task-row__details-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere; 
+}
+.url{
+  font-size: 0.9rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--color-primary);
+}
+.url:hover{
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.task-row__chevron {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+}
+
+.task-row__toggle[aria-expanded="true"] .task-row__chevron {
+  transform: rotate(180deg);
+}
 
 .task-row--attention {
   border-left-color: var(--color-danger);

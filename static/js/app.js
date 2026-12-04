@@ -518,6 +518,19 @@ function switchSearchTab(tabBtn, panelId) {
     .forEach((p) => p.classList.remove("is-active"));
   const panel = document.getElementById(panelId);
   if (panel) panel.classList.add("is-active");
+
+
+  const tabNames = {
+    tabAssignedByMe : "assigned_by_me",
+    tabAssignedToMe: "assigned_to_me",
+    tabReview : "review"
+  };
+
+  const tab = tabNames[panelId];
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("tab", tab);
+  window.history.replaceState({}, "", url);
 }
 
 
@@ -570,3 +583,16 @@ function cancelEditComment(btn) {
   form.hidden = true;
 }
 
+
+
+// Task Details TOggle
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".task-row__toggle");
+  if (!btn) return;
+
+  const details = document.getElementById(btn.getAttribute("aria-controls"));
+
+  const isOpen = btn.getAttribute("aria-expanded") === "true";
+  btn.setAttribute("aria-expanded", String(!isOpen));
+  details.hidden = isOpen;
+});
