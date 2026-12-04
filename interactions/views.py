@@ -5,7 +5,7 @@ from django.db.models import Exists
 from accounts.models import Profile
 from accounts.views import signin
 from home.views import get_posts
-from .models import JoinRequest, Follow, Like, Save, Comment
+from .models import JoinRequest, Follow, Like, Save, Comment, CommentLike
 from projects.views import project_detail
 from projects.models import Project, ProjectMember
 from realtime_actions.models import Notification
@@ -496,7 +496,6 @@ def create_reply(request, id, slug):
                 "created_at" : reply.created_at.isoformat()
             }
         }, status = 201)
-        
 
 
 # ===========================
@@ -550,3 +549,43 @@ def edit_comment(request, id, slug):
             }
         }, status = 201)
     
+    
+# ===========================
+#   Like a Comment
+# ===========================
+@require_POST
+def like_comment(request, comment_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            "success":False,
+            "login_required":True,
+            "login_url":f"/signin/?next={request.path}"
+            }, status = 401
+        )
+    comment = get_object_or_404(
+        Comment, id = comment_id
+    )
+    like, created = CommentLike.objects.get_or_create(
+        comment = comment,
+        user = request.user
+    )
+    if created and request.user != comment.user:
+        Notification.objects.create(
+            recipient = comment.user,
+            actor = request.user,
+            project = comment.project,
+            notification_type=Notification.NotificationType.COMMENT_LIKE,
+            content=f"{request.user} has reacted to your comment.",
+            target_url=f"/{comment.project.slug}/#comments",
+        )
+    if not created:
+        like.delete()
+        
+    is_liked = comment.likes.filter(user = request.user).exists()
+    
+    return JsonResponse({
+        "success":True,
+        "liked": created,
+        "likes_count": comment.likes.count(),
+        "is_liked" : is_liked
+    })

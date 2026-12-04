@@ -21,7 +21,7 @@
             {% endif %}" href="{% url 'read_notice' notice.pk %}">
                 <div class="notice__body">
                     {% if notice.notification_type == "follow" %}
-                    <div class="notice__icon notice__icon--success">
+                    <div class="notice__icon">
                         <i data-lucide="user-round-check" class="notice__glyph"></i>
                     </div>
                     {% elif notice.notification_type == "join_request" %}
@@ -29,7 +29,7 @@
                         <i data-lucide="folder-plus" class="notice__glyph"></i>
                     </div>
                     {% elif notice.notification_type == "accepted" %}
-                    <div class="notice__icon notice__icon--success">
+                    <div class="notice__icon">
                         <i data-lucide="folder-check" class="notice__glyph"></i>
                     </div>
                     {% elif notice.notification_type == "team_removed" %}
@@ -42,14 +42,30 @@
                     </div>
                     {% elif notice.notification_type == "comment" %}
                     <div class="notice__icon">
-                        <i data-lucide="message-circle-heart" class="notice__glyph"></i>
+                        <i data-lucide="message-circle" class="notice__glyph"></i>
                     </div>
                     {% elif notice.notification_type == "reply" %}
                     <div class="notice__icon">
-                        <i data-lucide="message-circle-text" class="notice__glyph"></i>
+                        <i data-lucide="message-circle-reply" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "comment_like" %}
+                    <div class="notice__icon">
+                        <i data-lucide="message-circle-heart" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "new_task" %}
+                    <div class="notice__icon">
+                        <i data-lucide="clipboard-list" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "submission" %}
+                    <div class="notice__icon">
+                        <i data-lucide="clipboard-check" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "feedback" %}
+                    <div class="notice__icon">
+                        <i data-lucide="message-square-text" class="notice__glyph"></i>
                     </div>
                     {% else %}
-                    <div class="notice__icon notice__icon--success">
+                    <div class="notice__icon">
                         <i data-lucide="check-circle-2" class="notice__glyph"></i>
                     </div>
                     {% endif %}

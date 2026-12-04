@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 from .models import Project, ProjectMember, Task, TaskSubmission, TaskFeedBack
 from accounts.models import Profile
 from accounts.views import signin
-from interactions.models import JoinRequest, Comment
+from interactions.models import JoinRequest, Comment, CommentLike
 from interactions.utils import attach_comment_tree
 from realtime_actions.models import Notification
 from home.views import discover
@@ -22,7 +22,7 @@ from django.db.models import Q, Exists, OuterRef, Count, Prefetch
 #       Project Details
 # ======================
 def project_detail(request, slug):
-    user = request.user if request.user.is_authenticated else False
+    user = request.user if request.user.is_authenticated else None
     join_request = JoinRequest.objects.filter(
         project=OuterRef("pk"),
         user = user
@@ -38,7 +38,15 @@ def project_detail(request, slug):
                 "comments",
                 queryset=Comment.objects.select_related(
                     "user", "user__profile"
-                ).order_by("created_at"),
+                ).annotate(
+                    likes_count=Count("likes", distinct=True),
+                    is_liked=Exists(
+                        CommentLike.objects.filter(
+                            comment=OuterRef("pk"),
+                            user=user,
+                        )
+                    ),
+                    ).order_by("created_at"),
                 to_attr="all_comments"
             )
         ).annotate(
@@ -323,8 +331,10 @@ def task_assign(request):
 # =============================
 #   All Tasks
 # ============================= 
+
 @login_required(login_url="signin")
 def task_view(request):
+
     projects = Project.objects.filter(
         owner_name=request.user
     ).prefetch_related(
@@ -351,9 +361,10 @@ def task_view(request):
 
     tasks = Task.objects.select_related(
         "project",
-        "assigned_by__user",
-        "assigned_to__user",
-    )
+        "assigned_by__user__profile",
+        "assigned_to__user__profile",
+        "submissions__feedback"
+    ).order_by("-updated_at")
 
     submissions = TaskSubmission.objects.none()
 
@@ -377,6 +388,9 @@ def task_view(request):
             "task__project",
             "task__assigned_by__user__profile",
             "task__assigned_to__user__profile",
+            "feedback"
+        ).order_by(
+            "-updated_at"
         )
 
     else:
@@ -406,6 +420,7 @@ def task_view(request):
     }
 
     return render(request, "task-management.html", context)
+
 
 
 # ==============================
