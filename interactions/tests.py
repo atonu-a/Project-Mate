@@ -5,7 +5,10 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Comment, Follow
+from accounts.models import Profile
+from projects.models import Project
+
+from .models import Comment, CommentLike, Follow
 from .utils import attach_comment_tree
 
 
@@ -33,6 +36,40 @@ class CommentTimestampTests(TestCase):
         )
 
         self.assertEqual(reply.created_at_ago, "5m ago")
+
+
+class CommentLikeRenderingTests(TestCase):
+    def test_project_detail_marks_comments_liked_by_current_user(self):
+        owner = User.objects.create_user(username="owner", password="test")
+        viewer = User.objects.create_user(username="viewer", password="test")
+        Profile.objects.create(user=owner, whatsapp="")
+        Profile.objects.create(user=viewer, whatsapp="")
+        project = Project.objects.create(
+            owner_name=owner,
+            title="Test project",
+            desc="",
+            category="",
+            overview="",
+        )
+        comment = Comment.objects.create(
+            project=project,
+            user=owner,
+            commented_text="A comment",
+        )
+        CommentLike.objects.create(comment=comment, user=viewer)
+        self.client.force_login(viewer)
+
+        response = self.client.get(
+            reverse("project_detail", kwargs={"slug": project.slug})
+        )
+
+        rendered_comment = response.context["project"].all_comments[0]
+        self.assertTrue(rendered_comment.is_liked)
+
+        from home.views import get_posts
+
+        feed_comment = get_posts(user=viewer)[0].all_comments[0]
+        self.assertTrue(feed_comment.is_liked)
 
 
 class ToggleFollowTests(TestCase):

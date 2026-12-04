@@ -7,6 +7,7 @@ document.addEventListener("submit", async (e) => {
     !form.classList.contains("save-form") &&
     !form.classList.contains("comment-form") &&
     !form.classList.contains("reply-form") &&
+    !form.classList.contains("comment-like-form") &&
     !form.classList.contains("comment__edit-form")
   ) {
     return;
@@ -75,8 +76,44 @@ document.addEventListener("submit", async (e) => {
     }
   }
 
-  // Comment Form Logic
 
+  // Comment Like Form Logic
+  if (form.classList.contains("comment-like-form")){
+    const response = await fetch(form.action, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken":form.querySelector("[name=csrfmiddlewaretoken]").value,
+      }
+    })
+    const data = await response.json();
+    if (data.login_required) {
+      window.location.href = data.login_url;
+      return;
+    }
+
+    if (!data.success) {
+      showToast(data.message);
+      return;
+    }
+
+    const btn = form.querySelector(".reaction");
+    const count = form.querySelector(".like-count");
+
+    if (data.liked){
+      btn.classList.add("is-liked");
+
+    }
+    else {
+      btn.classList.remove("is-liked");
+    }
+    if (data.likes_count >0){
+      count.textContent = `${data.likes_count}`;
+    } else {
+      count.textContent = '';
+    }
+  }
+
+  // Comment Form Logic
   if (form.classList.contains("comment-form")) {
     const input = form.querySelector(".comment-composer__input");
     const text = input.value.trim();
