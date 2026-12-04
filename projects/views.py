@@ -38,7 +38,9 @@ def project_detail(request, slug):
                 "comments",
                 queryset=Comment.objects.select_related(
                     "user", "user__profile"
-                ).order_by("created_at"),
+                ).annotate(
+                    likes_count=Count("likes", distinct=True)
+                    ).order_by("created_at"),
                 to_attr="all_comments"
             )
         ).annotate(

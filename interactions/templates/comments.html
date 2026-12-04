@@ -36,7 +36,27 @@
     </div>
 
     <div class="comment__meta flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-      <button onclick="" type="button" class="comment__action">Like</button>
+      {% comment %} <button onclick="" type="button" class="comment__action">Like</button> {% endcomment %}
+
+      <!-- Comment Like -->
+      <form action="{% url 'like_comment' comment.id %}" class="comment__action comment-like-form" method="post">
+        {% csrf_token %}
+        <button class="comment__action reaction
+        {% if comment.is_liked %}
+        is-liked
+        {% else %}
+        {% endif %}
+        "><i data-lucide="heart" class="comment__reactions-icon"></i><span class="like-count">
+        {% if comment.likes_count > 0 %}
+        {{ comment.likes_count }}
+        {% else %}
+        {% endif %}
+        </span>
+      </button>
+
+       </form>
+
+
       <button onclick="toggleReplyBox(this)" type="button" class="comment__action">Reply</button>
       <span class="comment__time whitespace-nowrap">{{ comment.created_at_ago }}</span>
     </div>
