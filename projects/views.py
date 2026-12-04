@@ -331,8 +331,10 @@ def task_assign(request):
 # =============================
 #   All Tasks
 # ============================= 
+
 @login_required(login_url="signin")
 def task_view(request):
+
     projects = Project.objects.filter(
         owner_name=request.user
     ).prefetch_related(
@@ -359,9 +361,10 @@ def task_view(request):
 
     tasks = Task.objects.select_related(
         "project",
-        "assigned_by__user",
-        "assigned_to__user",
-    )
+        "assigned_by__user__profile",
+        "assigned_to__user__profile",
+        "submissions__feedback"
+    ).order_by("-updated_at")
 
     submissions = TaskSubmission.objects.none()
 
@@ -385,6 +388,9 @@ def task_view(request):
             "task__project",
             "task__assigned_by__user__profile",
             "task__assigned_to__user__profile",
+            "feedback"
+        ).order_by(
+            "-updated_at"
         )
 
     else:
@@ -414,6 +420,7 @@ def task_view(request):
     }
 
     return render(request, "task-management.html", context)
+
 
 
 # ==============================
