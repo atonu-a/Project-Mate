@@ -24,8 +24,8 @@
             {{ person.follower.get_full_name }}</a>
           <p class="person-row__headline">{{ person.follower.profile.headline }}</p>
         </div>
-        <button onclick="window.location.href='{% url 'profile' person.follower.username %}'"
-          class="btn-tonal person-row__action">View Profile</button>
+        <!-- <button onclick="window.location.href='{% url 'profile' person.follower.username %}'"
+          class="btn-tonal person-row__action">View Profile</button> -->
       </div>
       {% empty %}
       <p class="people-list__empty">No followers yet.</p>
@@ -46,14 +46,14 @@
           <a href="{% url 'profile' person.following.username %}" class="person-row__name">{{ person.following.get_full_name }}</a>
           <p class="person-row__headline">{{ person.following.profile.headline }}</p>
         </div>
-        <form method="post" action="{% url 'follow' person.following.username %}">
+        <!-- <form method="post" action="{% url 'follow' person.following.username %}">
           {% csrf_token %}
           <button type="submit" class="btn-tonal person-row__action">
             <i data-lucide="user-round-x" class="btn-icon"></i>
             <span>Unfollow
             </span>
           </button>
-        </form>
+        </form> -->
       </div>
       {% empty %}
       <p class="people-list__empty">Not following anyone yet.</p>
