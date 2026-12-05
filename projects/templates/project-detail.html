@@ -12,6 +12,11 @@
           </div>
           <h1 class="detail-hero__title">{{ project.title }}</h1>
           <p class="detail-hero__tagline">{{ project.desc }}</p>
+          {% if project.url %}
+          
+          <strong class="detail-hero__tagline">URL: <i class="url" style="font-size: 16px;" >{{ project.url }}</i> </strong>
+          {% endif %}
+          
         </div>
         <div class="detail-hero__actions">
           {% comment %}Join request{% endcomment %}

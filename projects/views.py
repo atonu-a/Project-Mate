@@ -85,6 +85,7 @@ def project_detail(request, slug):
 def create_project(request):
     if request.method == 'POST':
         title = request.POST.get("title")
+        url = request.POST.get("url")
         desc = request.POST.get("desc")
         status = request.POST.get("status")
         raw_skills = request.POST.get("required_skills")
@@ -107,6 +108,7 @@ def create_project(request):
         project = Project.objects.create(
             owner_name = request.user,
             title = title,
+            url = url,
             desc = desc,
             status = status,
             team_size = team_size,
@@ -166,6 +168,7 @@ def edit_project(request, slug):
     
     if request.method == 'POST':
         title = request.POST.get("title")
+        url = request.POST.get("url")
         desc = request.POST.get("desc")
         selected_status = request.POST.get("status")
         raw_skills = request.POST.get("required_skills")
@@ -187,6 +190,7 @@ def edit_project(request, slug):
         
         
         project.title = title
+        project.url = url
         project.desc = desc
         project.status = selected_status
         project.team_size = team_size if team_size else 1
