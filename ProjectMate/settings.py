@@ -36,6 +36,7 @@ CSRF_TRUSTED_ORIGINS = [
 # Application definition
 
 INSTALLED_APPS = [
+    # Django apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -43,15 +44,26 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.postgres',
+
+    # Django Allauth
+    'django.contrib.sites',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
+
+    # Third-party apps
     'debug_toolbar',
     'cloudinary_storage',
     'cloudinary',
     'django_quill',
+
+    # Local apps
     'home',
     'accounts',
     'projects',
     'interactions',
-    'realtime_actions.apps.RealtimeActionsConfig'
+    'realtime_actions.apps.RealtimeActionsConfig',
 ]
 
 MIDDLEWARE = [
@@ -64,7 +76,15 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+
 
 INTERNAL_IPS = ['127.0.0.1']
 
@@ -130,7 +150,24 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# Google OAuth Configuration
 
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APP': {
+            'client_id': os.environ.get('CLIENT_ID'),
+            'secret': os.environ.get('CLIENT_SECRET'),
+            'key': '',
+        },
+        'SCOPE': ['openid','profile', 'email'],
+        'AUTH_PARAMS': {
+            'prompt': 'select_account',
+        },
+
+        'EMAIL_AUTHENTICATION': True,
+        'EMAIL_AUTHENTICATION_AUTO_CONNECT': True,
+    }
+}
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
@@ -185,3 +222,15 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Django Allauth
+SOCIALACCOUNT_ADAPTER = 'accounts.adapters.TeamNestSocialAccountAdapter'
+
+SITE_ID = 1
+
+SOCIALACCOUNT_AUTO_SIGNUP = False
+
+SOCIALACCOUNT_LOGIN_ON_GET = False
+
+LOGIN_REDIRECT_URL = '/'

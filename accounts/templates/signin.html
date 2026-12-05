@@ -1,5 +1,5 @@
 {% extends 'base.html' %} {% load static %}
-
+{% load socialaccount %}
 
 {% block header %}
   <header class="site-header">
@@ -74,10 +74,14 @@
 
         <div class="auth-divider">or</div>
 
-        <button type="button" onclick="showToast('Google sign-in coming soon', 'info')" class="btn-secondary">
-          <i data-lucide="chrome" class="btn-icon"></i>
-          <span><i class="fa-brands fa-google"></i> Continue with Google</span>
-        </button>
+        <form method="post" class="form" action="{% provider_login_url 'google' process='login' %}">
+          {% csrf_token %}
+        
+          <button type="submit" class="btn-secondary">
+            <i class="fa-brands fa-google"></i>
+            <span>Continue with Google</span>
+          </button>
+        </form>
       </div>
 
       <p class="auth-footer">
