@@ -38,3 +38,42 @@ class RegistrationForm(UserCreationForm):
             self.fields['password1'].widget.attrs.update({'placeholder': 'At least 8 characters'})
         if 'password2' in self.fields:
             self.fields['password2'].widget.attrs.update({'placeholder': 'Re-enter password'})
+            
+            
+# ===========================
+# Continue with Google
+# ===========================
+
+class GoogleSignupForm(forms.Form):
+    first_name = forms.CharField(
+        max_length=150,
+        required=True,
+    )
+    last_name = forms.CharField(
+        max_length=150,
+        required=True,
+    )
+    username = forms.CharField(
+        max_length=150,
+        required=True,
+    )
+    email = forms.EmailField(
+        required=True,
+        disabled=True,
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-input'
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError(
+                "This username is already taken."
+            )
+
+        return username
