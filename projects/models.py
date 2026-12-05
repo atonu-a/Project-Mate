@@ -25,6 +25,7 @@ class Project(models.Model):
     
     owner_name = models.ForeignKey(User, related_name='projects', on_delete=models.CASCADE)
     title = models.CharField(max_length=255)
+    url = models.URLField(max_length=1000, blank=True, null=True)
     slug = AutoSlugField(populate_from = "title", unique=True, max_length=255, always_update=False)
     desc = models.TextField()
     status = models.CharField(choices=STATUS, max_length=20, default="Open")
