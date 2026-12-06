@@ -1,4 +1,8 @@
 /* ---------- Like, Save Post Without Page Refreshing ---------- */
+function refreshLucideIcons() {
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
 document.addEventListener("submit", async (e) => {
   const form = e.target;
 
@@ -148,6 +152,7 @@ document.addEventListener("submit", async (e) => {
       }
 
       list.prepend(document.createRange().createContextualFragment(data.html));
+      refreshLucideIcons();
 
       input.value = "";
     } catch (error) {
@@ -195,6 +200,7 @@ document.addEventListener("submit", async (e) => {
       }
 
       list.prepend(document.createRange().createContextualFragment(data.html));
+      refreshLucideIcons();
       list.classList.remove("is-empty", "is-collapsed");
 
       let toggle = body.querySelector(":scope > .comment__toggle-replies");
@@ -249,6 +255,7 @@ document.addEventListener("submit", async (e) => {
 
       const newComment = document.createRange().createContextualFragment(data.html);
       oldComment.replaceWith(newComment);
+      refreshLucideIcons();
 
     }
     catch (error){
