@@ -499,6 +499,7 @@ def create_feedback(request,submission_id):
 
     msg = request.POST.get("msg", "").strip()
     status = request.POST.get("status")
+    print(status)
     if not msg:
         messages.error(request, "Feedback cannot be empty.")
         return redirect("task_view")

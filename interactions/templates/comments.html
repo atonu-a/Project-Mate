@@ -36,7 +36,6 @@
     </div>
 
     <div class="comment__meta flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-      {% comment %} <button onclick="" type="button" class="comment__action">Like</button> {% endcomment %}
 
       <!-- Comment Like -->
       <form action="{% url 'like_comment' comment.id %}" class="comment__action comment-like-form" method="post">
@@ -61,11 +60,7 @@
     <form method="POST" action="{% url 'reply' project.slug comment.id %}" class="comment-composer reply-composer reply-form flex min-w-0 w-full" hidden>
       {% csrf_token %}
       <img src="{{ request.user.profile.profile_pic_url }}" alt="You" class="comment-composer__avatar shrink-0" />
-      <textarea name="input_comment" rows="1" class="comment-composer__input min-w-0 flex-1 w-full resize-none break-words" placeholder="Reply to {{ comment.user.first_name }}..." required>
-        {% if is_reply %}
-          @{{ comment.user.first_name }}
-        {% endif %}
-      </textarea>
+      <textarea name="input_comment" rows="1" class="comment-composer__input min-w-0 flex-1 w-full resize-none break-words" placeholder="Reply to {{ comment.user.first_name }}..." required>{% if is_reply %}<span class="url">@{{ comment.user.first_name }}</span>{% endif %}</textarea>
       <button type="submit" class="comment-composer__send shrink-0" aria-label="Send reply"><i data-lucide="send" class="comment-composer__send-icon"></i></button>
     </form>
 
