@@ -53,7 +53,7 @@
                     <label for="submission-url-{{ task.pk }}" class="form-label">Submission URL (optional)</label>
                     <input id="submission-url-{{ task.pk }}" name="url" type="url" maxlength="512" class="form-input" value="{{ task.submissions.url|default:"" }}" />
                 </div>
-                <button type="submit" class="btn-primary">Submit work</button>
+                <button type="submit" class="btn-primary btn-loading" data-text="">Submit work</button>
             </form>
 
         </div>
