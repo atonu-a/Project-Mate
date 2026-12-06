@@ -365,7 +365,12 @@
     </nav>
   </div>
 
-
+{% comment %} <div class="chatbot">
+  <button type="button" class="btn-chatbot" aria-label="Ask Nesty" title="Ask Nesty">
+    <span class="btn-chatbot__label">Ask Nesty</span>
+    <i data-lucide="sparkles" class="btn-icon-lg"></i>
+  </button>
+</div> {% endcomment %}
   <div id="toastContainer" class="toast-container"></div>
 
 
@@ -398,6 +403,15 @@
       </div>
     </div>
   </footer>
+<link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
+<script src="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js"></script>
+<script>
+  fetch("https://vdk-viber-runtime-prod.bot.botpress.host/edge/bots/ab62ea18-f0d0-412e-a069-8e284e5cd99a/config")
+    .then((res) => res.json())
+    .then(({ webchat }) =>
+      VdkEdgeWebchat.mount({ ...webchat, mode: "bubble", baseUrl: "https://vdk-viber-runtime-prod.bot.botpress.host", botId: "ab62ea18-f0d0-412e-a069-8e284e5cd99a" })
+    )
+</script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
   <script src="{% static 'js/app.js' %}"></script>
