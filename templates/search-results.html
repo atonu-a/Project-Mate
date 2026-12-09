@@ -69,9 +69,14 @@
           <h2 class="section-title"><i data-lucide="folder-kanban" class="section-title__icon section-title__icon--secondary"></i><span>Projects</span></h2>
           <button onclick="switchSearchTab(document.querySelector('[data-tab=searchProjects]'), 'searchProjects')" class="section-link">View all →</button>
         </div>
-        <div class="public-profile__projects">
-          {% include 'posts.html' with projects=projects|slice:":2" %}
+        <div class="public-profile__projects" id="all-projects-list">
+          {% include 'posts.html' with projects=projects|slice:":2" posts_target="#all-projects-list" posts_indicator="#all-projects-loader" %}
         </div>
+          <!-- Infinite-scroll indicator -->
+          <div id="all-projects-loader" class="feed-loader">
+            <div class="feed-loader__spinner"></div>
+            <p class="feed-loader__text">Loading more project opportunities...</p>
+          </div>
       </div>
     </div>
 
@@ -111,9 +116,14 @@
 
     <!-- Projects only -->
     <div id="searchProjects" class="search-panel">
-      <div class="feed">
-        {% include 'posts.html' %}
+      <div class="feed" id="search-projects-list">
+        {% include 'posts.html' with posts_target="#search-projects-list" posts_indicator="#search-projects-loader" %}
       </div>
+        <!-- Infinite-scroll indicator -->
+        <div id="search-projects-loader" class="feed-loader">
+          <div class="feed-loader__spinner"></div>
+          <p class="feed-loader__text">Loading more project opportunities...</p>
+        </div>
     </div>
   </main>
 
