@@ -227,6 +227,14 @@ function toggleFieldChip(button) {
 //     }, 500);
 //   } catch {}
 // });
+document.querySelectorAll(".btn-loading__enable").forEach((button) => {
+  button.addEventListener("click", function () {
+    document.getElementById("page-loader").classList.add("active");
+   setTimeout(() => {
+     document.getElementById("page-loader").classList.remove("active");
+   }, 300);
+  });
+});
 
 const preloader = document.getElementById("preloader");
 

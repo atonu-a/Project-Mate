@@ -1098,6 +1098,10 @@ textarea::placeholder {
   width: 16px;
   height: 16px;
 }
+.btn-icon-lg{
+  width: 28px;
+  height: 28px;
+}
 
 .btn-icon--accent {
   color: var(--color-accent);
@@ -4474,6 +4478,42 @@ textarea::placeholder {
   color: rgb(154, 6, 212);
 }
 
+#page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.25);
+    display: none;
+}
+
+#page-loader.active {
+    display: block;
+}
+
+.loading-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 5px;
+    width: 30%;
+    background: var(--color-primary);
+    animation: loading 1.2s ease-in-out infinite;
+}
+
+@keyframes loading {
+    0% {
+        left: -30%;
+        width: 30%;
+    }
+    50% {
+        width: 40%;
+    }
+    100% {
+        left: 100%;
+        width: 30%;
+    }
+}
+
 /* 24. Public profile */
 .public-profile {
   --pp-line: var(--color-border, #e5e7eb);
@@ -6728,6 +6768,10 @@ textarea::placeholder {
   outline-offset: 3px;
 }
 
+<<<<<<< HEAD
+=======
+/* পালস রিং */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
 .btn-chatbot::after {
   content: "";
   position: absolute;
@@ -6745,7 +6789,11 @@ textarea::placeholder {
   100% { opacity: 0; }
 }
 
+<<<<<<< HEAD
 
+=======
+/* ডেস্কটপে একটু বড় বাটন */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
 @media (min-width: 768px) {
   .btn-chatbot {
     height: 60px;
@@ -6765,6 +6813,7 @@ textarea::placeholder {
     transition: none;
     animation: none;
   }
+<<<<<<< HEAD
 }
 
 
@@ -6897,3 +6946,6 @@ textarea::placeholder {
 .search-suggest__footer:hover {
   text-decoration: underline;
 }
+=======
+}
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371

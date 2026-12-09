@@ -2,6 +2,7 @@
 function openModal(slug) {
   const modal = document.getElementById(`delete-modal-${slug}`);
   if (!modal) return;
+  document.body.appendChild(modal);
   modal.hidden = false;
 }
 // Project delete modal close
@@ -16,6 +17,7 @@ function openMsgModal(slug) {
   const modal = document.getElementById(`send-msg-modal-${slug}`);
 
   if (!modal) return;
+  document.body.appendChild(modal);
   modal.hidden = false;
 }
 
