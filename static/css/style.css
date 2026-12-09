@@ -6769,6 +6769,10 @@ textarea::placeholder {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+/* পালস রিং */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
 =======
 /* পালস রিং */
 >>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
@@ -6790,7 +6794,11 @@ textarea::placeholder {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 
+=======
+/* ডেস্কটপে একটু বড় বাটন */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
 =======
 /* ডেস্কটপে একটু বড় বাটন */
 >>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
@@ -6813,6 +6821,7 @@ textarea::placeholder {
     transition: none;
     animation: none;
   }
+<<<<<<< HEAD
 <<<<<<< HEAD
 }
 
@@ -6946,6 +6955,9 @@ textarea::placeholder {
 .search-suggest__footer:hover {
   text-decoration: underline;
 }
+=======
+}
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
 =======
 }
 >>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
