@@ -2629,6 +2629,7 @@ textarea::placeholder {
 .feed-loader {
   padding: 32px 0;
   text-align: center;
+  display: none;
 }
 
 .feed-loader__spinner {
@@ -2647,6 +2648,17 @@ textarea::placeholder {
   font-weight: 500;
   color: var(--color-text-muted);
 }
+
+/* সাধারণ অবস্থায় লোডার লুকানো থাকবে */
+.htmx-indicator {
+  display: none;
+}
+/* রিকোয়েস্ট চলাকালীন লোডার দেখাবে */
+/* .htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  display: block;
+} */
+
 
 @media (min-width: 480px) {
   .post__media {

@@ -111,9 +111,14 @@
             <span class="public-profile__count">{{ project_count }}</span>
           </div>
 
-          <div class="public-profile__projects">
+          <div class="public-profile__projects" id="projects-list">
             {% include "posts.html" %}
           </div>
+            <!-- Infinite-scroll indicator -->
+            <div id="infiniteLoader" class="feed-loader">
+              <div class="feed-loader__spinner"></div>
+              <p class="feed-loader__text">Loading more project opportunities...</p>
+            </div>
         </section>
       </div>
     </div>
