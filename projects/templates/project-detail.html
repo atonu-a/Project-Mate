@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block main %}
+  <main class="page-main page-main--wide">
+    <section class="detail-hero">
+      <div class="detail-hero__glow"></div>
+      <div class="detail-hero__row">
+        <div class="detail-hero__info">
+          <div class="detail-hero__badges">
+            <span class="category-badge">{{ project.category }}</span>
+            <span class="status-badge">{{ project.status }}</span>
+            <span class="deadline"><i data-lucide="calendar" class="deadline__icon"></i>{{ project.deadline }}</span>
+          </div>
+          <h1 class="detail-hero__title">{{ project.title }}</h1>
+          <p class="detail-hero__tagline">{{ project.desc }}</p>
+          {% if project.url %}
+          
+          <strong class="detail-hero__tagline">URL: <i class="url" style="font-size: 16px;" >{{ project.url }}</i> </strong>
+          {% endif %}
+          
+        </div>
+        <div class="detail-hero__actions">
+          {% comment %}Join request{% endcomment %}
+          
+          {% if project.owner_name != request.user %}
+            {% if is_member %}
+              <button class="btn-danger" onclick="openLeaveModal('{{ project.slug }}')"><i data-lucide="circle-x" class="btn-icon btn-icon"></i> Leave</button>
+            {% elif project.members_count >= project.team_size %}
+              <button class="btn-secondary" disabled>Team Full</button>
+            {% elif join_request %}
+
+              {% if join_request.status == 'Pending' %}
+                
+                <button class="btn-secondary" onclick="openCancelReqModal('{{ project.slug }}')"><i data-lucide="x" class="btn-icon"></i> Cancel</button>
+              {% else %}
+                <button class="post__join" onclick="openMsgModal('{{ project.slug }}')"><i class="fa-solid fa-arrow-rotate-left"></i> Request</button>
+              {% endif %}
+            {% else %}
+              <button class="post__join" onclick="openMsgModal('{{ project.slug }}')"><i class="fa-solid fa-arrow-rotate-left"></i> Request</button>
+            {% endif %}
+          {% endif %}
+
+          <button onclick="showToast('Comming Soon')" class="btn-secondary">
+            <i data-lucide="message-square" class="btn-icon"></i>
+            <span>Message</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        {% if project.owner_name == request.user %}
+        
+        
+        <section class="detail-card detail-card--main">
+          <h2 class="detail-card__title">
+            <i data-lucide="database-cog" class="detail-card__title-icon"></i>
+            <span>Project Actions</span>
+
+          </h2>
+          <div class="flex gap-2">
+          <a href="{% url 'edit_project' project.slug %}"  class="btn-secondary">
+            <i data-lucide="square-pen" class="btn-icon"></i>
+            <span>Edit</span>
+          </a>
+          <a onclick="openModal('{{ project.slug }}')" class="btn-danger">
+            <i data-lucide="trash" class="btn-icon"></i>
+            <span>Delete</span>
+          </a>
+          </div>
+        </section>
+        {% else %}
+        {% endif %}
+        <section class="detail-card detail-card--main">
+          <h2 class="detail-card__title">
+            <i data-lucide="file-text" class="detail-card__title-icon"></i>
+            <span>Project Overview</span>
+          </h2>
+          <p class="detail-card__text">{{ project.overview }}</p>
+        </section>
+
+        <section class="detail-card detail-card--main">
+          <h2 class="detail-card__title">
+            <i data-lucide="cpu" class="detail-card__title-icon"></i>
+            <span>Required Tech Stack</span>
+          </h2>
+          <div class="skill-list">
+            {% for skill in project.required_skills.all %}
+              <span class="skill-pill">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </section>
+
+      </div>
+
+      <aside class="detail-side">
+        <section class="detail-card">
+          <h3 class="detail-card__side-title">Project Owner</h3>
+          <div class="owner-card cursor-pointer" onclick="window.location.href='{% url 'profile' project.owner_name %}'">
+            <img src="{{ project.owner_name.profile.profile_pic_url }}" alt="{{ project.owner_name.username }}" class="owner-card__avatar" />
+            <div>
+              <h4 class="owner-card__name">{{ project.owner_name.first_name }} {{ project.owner_name.last_name }}</h4>
+              <p class="owner-card__role">Backend Developer</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="detail-card">
+          <h3 class="detail-card__side-title">Current Team ({{ project.members_count }}/{{ project.team_size }})</h3>
+          <div class="team-list">
+            {% for member in members %}
+              <div class="member justify-between">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='{% url 'profile' member.user %}'">
+                  <img src="{{ member.user.profile.profile_pic_url }}" alt="" class="member__avatar" />
+                  <div>
+                    <h4 class="member__name">{{ member.user.first_name }} {{ member.user.last_name }}</h4>
+                    <p class="member__role">{{ member.role }}</p>
+                  </div>
+                </div>
+                {% if member.user != project.owner_name and request.user == project.owner_name %}
+                  <button class="" onclick="openRemoveModal('{{ project.slug }}-{{ member.user.username }}')"><i data-lucide="circle-x" class="btn-icon btn-icon--danger"></i></button>
+                {% else %}
+
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      </aside>
+
+      
+    </div>
+            <section class="detail-card detail-card--main" id="comments">
+              <h2 class="detail-card__title">
+                <i data-lucide="message-circle" class="detail-card__title-icon"></i>
+                <span>Comments (<span class="js-comment-count">{{ project.comments_count }}</span>)</span>
+              </h2>
+            
+              <form action="{% url 'comment' project.slug %}" method="post" class="comment-composer comment-form">
+                {% csrf_token %}
+                {% if request.user.is_authenticated %}
+                <img src="{{ request.user.profile.profile_pic_url }}" alt="You" class="comment-composer__avatar">
+                {% endif %}
+                <input type="text" name="input_comment" placeholder="Write a comment..." class="comment-composer__input" required>
+                <button type="submit" class="comment-composer__send" aria-label="Post comment">
+                  <i data-lucide="send" class="comment-composer__send-icon"></i>
+                </button>
+              </form>
+            
+              <div class="comment-list">
+                {% for comment in project.prefetched_comments %}
+                {% include "comments.html" with comment=comment %}
+                {% endfor %}
+                <p class="comment-empty">No comments yet. Be the first to comment!</p>
+              </div>
+            </section>
+  </main>
+  {% include 'modals/modal.html' %}
+  {% for member in members %}
+    {% include 'modals/teammate-remove-modal.html' %}
+  {% endfor %}
+{% endblock %}

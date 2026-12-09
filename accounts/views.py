@@ -3,7 +3,8 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from .forms import RegistrationForm
+from .forms import RegistrationForm, GoogleSignupForm
+from allauth.socialaccount.models import SocialLogin
 from django.views.decorators.cache import never_cache
 from .models import *
 from projects.models import Project, ProjectMember
@@ -11,6 +12,7 @@ from interactions.models import JoinRequest
 from home.views import get_posts
 from interactions.models import Follow
 from django.db.models import Count, Q
+from django.core.paginator import Paginator
 from datetime import timedelta
 
 
@@ -21,27 +23,113 @@ from datetime import timedelta
 # ======================
 @never_cache
 def signup(request):
+
     if request.method == "POST":
         user_form = RegistrationForm(request.POST)
+
         if user_form.is_valid():
             user = user_form.save(commit=False)
-            user.first_name = user_form.cleaned_data.get('first_name')
-            user.last_name = user_form.cleaned_data.get('last_name')
-            user.email = user_form.cleaned_data.get('email')
-            
+            user.first_name = user_form.cleaned_data.get("first_name")
+            user.last_name = user_form.cleaned_data.get("last_name")
+            user.email = user_form.cleaned_data.get("email")
             user.save()
+
             login(request, user)
-            messages.success(request, "Account created and logged in successfully!")
-            return redirect('complete_profile')
-    
+
+            messages.success(
+                request,
+                "Account created and logged in successfully!"
+            )
+            return redirect("complete_profile")
+
     else:
         user_form = RegistrationForm()
-    
+
     context = {
-        'user_form':user_form
+        'user_form':user_form,
+        "google_signup":False
     }
-    
-    return render(request, "signup.html", context)
+    return render(request,"signup.html",context)
+
+
+# ======================
+# Google  Registration
+# ======================
+@never_cache
+def google_signup(request):
+    google_data = request.session.get("google_signup_data")
+    if google_data:
+        try:
+            sociallogin = SocialLogin.deserialize(google_data)
+        except (ValueError, KeyError, TypeError):
+            request.session.pop("google_signup_data", None)
+            messages.error(request, "Google signup session expired.")
+            return redirect("signup")
+
+        # Only accept Google accounts with a verified email
+        verified_email = next(
+            (
+                item.email
+                for item in sociallogin.email_addresses
+                if item.verified
+            ),
+            None,
+        )
+
+        if sociallogin.provider.id != "google" or not verified_email:
+            request.session.pop("google_signup_data", None)
+            messages.error(request, "Invalid Google signup session.")
+            return redirect("signup")
+
+        initial_data = {
+            "first_name": sociallogin.user.first_name,
+            "last_name": sociallogin.user.last_name,
+            "username": sociallogin.user.username,
+            "email": verified_email,
+        }
+
+        if request.method == "POST":
+            user_form = GoogleSignupForm(
+                request.POST,
+                initial=initial_data,
+            )
+
+            if user_form.is_valid():
+                user = sociallogin.user
+
+                user.first_name = user_form.cleaned_data["first_name"]
+                user.last_name = user_form.cleaned_data["last_name"]
+                user.username = user_form.cleaned_data["username"]
+                user.email = verified_email
+                user.set_unusable_password()
+
+                sociallogin.save(request)
+
+                login(
+                    request,
+                    user,
+                    backend="allauth.account.auth_backends.AuthenticationBackend",
+                )
+
+                request.session.pop("google_signup_data", None)
+
+                messages.success(
+                    request,
+                    "Account created successfully!"
+                )
+                return redirect("complete_profile")
+
+        else:
+            user_form = GoogleSignupForm(initial=initial_data)
+
+        return render(
+            request,
+            "signup.html",
+            {
+                "user_form": user_form,
+                "google_signup": True,
+            },
+        )
 
 
 # ======================
@@ -192,15 +280,21 @@ def profile(request, username ):
             
             if not already:
                 ProfileView.objects.create(profile=user.profile, viewer=request.user)
+
+    page_obj = Paginator(projects, 1).get_page(request.GET.get("page", 1))
         
     context = {
-        "projects": projects,
+        "projects": page_obj,
+        "page_obj": page_obj,
         "project_count": projects.count(),
         "date_joined": user.date_joined,
         # "is_following": is_following,
         "followers_count" : followers_count,
         "following_count" : following_count,
     }
+
+    if request.headers.get("HX-Request"):
+        return render(request, "posts.html", context)
 
     if request.user == user:
         context["profile"] = profile

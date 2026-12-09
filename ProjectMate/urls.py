@@ -22,6 +22,10 @@ from django.conf.urls.static import static
 
 urlpatterns = [   
     path(settings.ADMIN_URL, admin.site.urls),
+    
+    # Django Allauth
+    path('accounts/', include('allauth.urls')),
+    
     path('', include('home.urls')),
     path('', include('realtime_actions.urls')),
     path('', include('accounts.urls')),

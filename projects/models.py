@@ -25,6 +25,7 @@ class Project(models.Model):
     
     owner_name = models.ForeignKey(User, related_name='projects', on_delete=models.CASCADE)
     title = models.CharField(max_length=255)
+    url = models.URLField(max_length=1000, blank=True, null=True)
     slug = AutoSlugField(populate_from = "title", unique=True, max_length=255, always_update=False)
     desc = models.TextField()
     status = models.CharField(choices=STATUS, max_length=20, default="Open")
@@ -73,8 +74,8 @@ class Task(models.Model):
     
     
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="tasks")
-    assigned_to = models.ForeignKey(ProjectMember, on_delete=models.SET_NULL, related_name="tasks", blank=True, null=True)
-    assigned_by = models.ForeignKey(ProjectMember, on_delete=models.CASCADE)
+    assigned_to = models.ForeignKey(ProjectMember, on_delete=models.SET_NULL, related_name="tasks", blank=True, null=True,)
+    assigned_by = models.ForeignKey(ProjectMember, on_delete=models.CASCADE, related_name="assigned_tasks")
     title = models.CharField(max_length=255)
     desc = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
@@ -85,5 +86,37 @@ class Task(models.Model):
     def __str__(self):
         return self.title
     
+    
+
+class TaskSubmission(models.Model):
+    STATUS = (
+        ('Pending', "Pending"),
+        ('Approved', "Approved"),
+        ('Request_Revision', "Request Revision"),
+        
+    )     
+        
+    task = models.OneToOneField(Task, on_delete=models.CASCADE, related_name="submissions")    
+    desc = models.TextField()
+    url = models.URLField(blank=True, null=True, max_length=512)
+    status = models.CharField(choices=STATUS, default="Pending")
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    
+    
+    def __str__(self):
+        return f"{self.task.assigned_to.user} --> {self.task.title}"
+    
+    
+class TaskFeedBack(models.Model):
+
+    
+    submission = models.OneToOneField(TaskSubmission, on_delete=models.CASCADE, related_name="feedback")
+    feedback_msg = models.TextField()  
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self) -> str:
+        return f"{self.feedback_msg[:5]} ->{self.submission.task.assigned_by.user}"
     
     

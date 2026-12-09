@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block main %}
+    <main class="page-main page-main--narrow">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Notifications</h1>
+                <p class="page-subtitle">Stay updated on join requests, project milestones, and team messages.</p>
+            </div>
+        </div>
+
+        <form method="post" class="text-center" action="{% url 'mark_as_read' %}">
+            {% csrf_token %}
+            <button class="public-profile__headline " type="submit">Mark all as read</button>
+        </form>
+        <div class="notice-list">
+            {% for notice in notifications %}
+            <a class="notice cursor-pointer {% if notice.is_read %}
+            
+            {% else %}
+            notice--unread
+            {% endif %}" href="{% url 'read_notice' notice.pk %}">
+                <div class="notice__body">
+                    {% if notice.notification_type == "follow" %}
+                    <div class="notice__icon">
+                        <i data-lucide="user-round-check" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "join_request" %}
+                    <div class="notice__icon">
+                        <i data-lucide="folder-plus" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "accepted" %}
+                    <div class="notice__icon">
+                        <i data-lucide="folder-check" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "team_removed" %}
+                    <div class="notice__icon">
+                        <i data-lucide="folder-minus" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "like" %}
+                    <div class="notice__icon">
+                        <i data-lucide="heart" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "comment" %}
+                    <div class="notice__icon">
+                        <i data-lucide="message-circle" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "reply" %}
+                    <div class="notice__icon">
+                        <i data-lucide="message-circle-reply" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "comment_like" %}
+                    <div class="notice__icon">
+                        <i data-lucide="message-circle-heart" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "new_task" %}
+                    <div class="notice__icon">
+                        <i data-lucide="clipboard-list" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "submission" %}
+                    <div class="notice__icon">
+                        <i data-lucide="clipboard-check" class="notice__glyph"></i>
+                    </div>
+                    {% elif notice.notification_type == "feedback" %}
+                    <div class="notice__icon">
+                        <i data-lucide="message-square-text" class="notice__glyph"></i>
+                    </div>
+                    {% else %}
+                    <div class="notice__icon">
+                        <i data-lucide="check-circle-2" class="notice__glyph"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <div>
+                        <h4 class="notice__title">{{ notice.get_notification_type_display }}</h4>
+                        <p class="notice__text">{{ notice.content }}</p>
+                    </div>
+                </div>
+                <span class="notice__time">{{ notice.created_at_ago }}</span>
+            </a>
+            {% endfor %}
+            <!-- <div class="notice">
+                <div class="notice__body">
+                    <div class="notice__icon">
+                        <i data-lucide="bell" class="notice__glyph"></i>
+                    </div>
+                    <div>
+                        <h4 class="notice__title">New Teammate Applied</h4>
+                        <p class="notice__text">Devon Miles requested to join NeuralSync as Frontend Dev.</p>
+                    </div>
+                </div>
+                <span class="notice__time">3 hours ago</span>
+            </div> -->
+        </div>
+    </main>
+
+{% endblock main %}

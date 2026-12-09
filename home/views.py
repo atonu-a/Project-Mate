@@ -1,13 +1,13 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from accounts.models import Profile
 from projects.models import Project, ProjectMember
-from interactions.models import JoinRequest, Follow, Like, Save, Comment
+from interactions.models import JoinRequest, Follow, Like, Save, Comment, CommentLike
 from interactions.utils import attach_comment_tree
 from django.contrib.auth.models import User
 from django.contrib.postgres.search import SearchQuery, SearchVector, SearchRank
 from django.db.models import Exists, OuterRef, Q, Count, Value, BooleanField, Prefetch
-from .utils import time_ago
-
+from .utils import time_ago 
+from django.core.paginator import Paginator
 
 # Landing Page
 def landing_page(request):
@@ -25,6 +25,14 @@ def get_posts(owner_name = None, following = None, recommended = None, limit = N
             queryset=Comment.objects.select_related(
                 "user",
                 "user__profile"
+            ).annotate(
+                likes_count=Count("likes", distinct=True),
+                is_liked=Exists(
+                    CommentLike.objects.filter(
+                        comment=OuterRef("pk"),
+                        user=user,
+                    )
+                ),
             ).order_by("created_at"),
             to_attr="all_comments"
         )
@@ -109,7 +117,7 @@ def discover(request):
         request.profile = profile
 
     feed = request.GET.get("feed", "all")
-    
+    projects = None
     if feed == "following":
         projects = get_posts(following=user, user=user, recommended=recommended, profile=profile)
     
@@ -117,6 +125,12 @@ def discover(request):
         projects = get_posts(user=user, recommended=recommended, exclude_own=True, profile=profile)
     else:
         projects = get_posts(user=user, recommended=recommended, profile=profile)
+        
+    # paginator and infinite loading logic
+    paginator = Paginator(projects, 10)
+    page_no = request.GET.get('page', 1)
+    page_obj = paginator.get_page(page_no)
+    
     
     if user:
         following_users = Follow.objects.filter(follower = user).values_list("following_id", flat=True)
@@ -140,9 +154,12 @@ def discover(request):
             project.join_request = (join_requests.get(project.id))
        
     context = {
-        "projects": projects,
+        "projects": page_obj,
         "feed" : feed, 
+        "page_obj" : page_obj,
     }
+    if request.headers.get('HX-Request'):
+        return render(request, 'posts.html', context)
     
     return render(request, "discover.html", context)
  
@@ -224,21 +241,37 @@ def search_results(request):
         
         projects_count = projects.count()
         people_count = people.count()
+        page_obj = Paginator(projects, 2).get_page(request.GET.get("page", 1))
     else :
         projects = None
         people = None
+        page_obj = None
         projects_count = 0
         people_count = 0
     
     total_results = projects_count + people_count
     context = {
-        "projects" : projects,
+        "projects" : page_obj,
+        "page_obj": page_obj,
         "people" : people,
         "q": q,
         "projects_count" :projects_count,
         "people_count" : people_count,
         "total_results" : total_results
     }
+
+    if request.headers.get("HX-Request"):
+        valid_targets = {"#all-projects-list", "#search-projects-list"}
+        valid_indicators = {"#all-projects-loader", "#search-projects-loader"}
+        posts_target = request.GET.get("target")
+        posts_indicator = request.GET.get("indicator")
+        context["posts_target"] = (
+            posts_target if posts_target in valid_targets else "#projects-list"
+        )
+        context["posts_indicator"] = (
+            posts_indicator if posts_indicator in valid_indicators else "#infiniteLoader"
+        )
+        return render(request, "posts.html", context)
         
     return render(request, 'search-results.html', context)
     

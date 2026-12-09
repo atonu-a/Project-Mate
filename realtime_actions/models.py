@@ -13,7 +13,11 @@ class Notification(models.Model):
         PROJECT_LIKE = "like", "Project Like"
         PROJECT_COMMENT = "comment", "Project Comment"
         COMMENT_REPLY = "reply", "Comment Reply"
+        COMMENT_LIKE = "comment_like", "Comment Like"
         TEAM_REMOVED = "team_removed", "Removed from Team"
+        NEW_TASK = "new_task", "Got a New Task"
+        TASK_SUBMISSION = "submission", "Task Submission"
+        FEEDBACK = "feedback", "Task Submission Feedback"
         
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     
