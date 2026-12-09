@@ -35,6 +35,8 @@
 											30 Connections Page
                       31 Settings Page
                       32 Task Management Page
+                      33 Chatbot Foalting Button
+                      34 Search suggestions
    ========================================================================== */
 
 /* 1. Design tokens ------------------------------------------------------- */
@@ -6663,4 +6665,235 @@ textarea::placeholder {
   .task-row__actions {
     flex-shrink: 0;
   }
+}
+/* Chatbot floating button ------------------------------------------------- */
+.chatbot {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 60;
+}
+
+/* Chatbot button */
+.btn-chatbot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  max-width: 52px;
+  padding: 0 14px;
+  color: var(--color-primary);
+  background: var(--color-bg);
+  border: 3px solid var(--color-primary);
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    max-width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    background 0.2s,
+    transform 0.2s;
+}
+
+.btn-chatbot__label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition: max-width 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s, margin 0.35s;
+}
+
+.btn-chatbot:hover,
+.btn-chatbot:focus-visible {
+  max-width: 220px;
+
+
+}
+
+.btn-chatbot:hover .btn-chatbot__label,
+.btn-chatbot:focus-visible .btn-chatbot__label {
+  max-width: 160px;
+  opacity: 1;
+  margin-right: 10px;
+}
+
+.btn-chatbot:active {
+  transform: scale(0.97);
+}
+
+.btn-chatbot:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.btn-chatbot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid var(--color-primary);
+  opacity: 0;
+  animation: chatbot-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes chatbot-pulse {
+  0%   { transform: scale(0.95); opacity: 0.6; }
+  70%  { transform: scale(1.15); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+
+@media (min-width: 768px) {
+  .btn-chatbot {
+    height: 60px;
+    max-width: 60px;
+    padding: 0 18px;
+  }
+  .btn-chatbot:hover,
+  .btn-chatbot:focus-visible {
+    max-width: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-chatbot,
+  .btn-chatbot__label,
+  .btn-chatbot::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+
+
+/* Search suggestions ------------------------------------------------------ */
+
+.header-search:focus-within .search-suggest {
+  display: flex;
+}
+
+.search-suggest {
+  /* display: none; */
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 70;
+  flex-direction: column;
+  width: max(100%, 275px);
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-80);
+  border-radius: 16px;
+  box-shadow: var(--shadow-2xl);
+  animation: modalIn 0.15s ease-out;
+}
+
+.search-suggest__group + .search-suggest__group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-60);
+}
+
+.search-suggest__heading {
+  padding: 6px 10px 4px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.search-suggest__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--color-text);
+  transition: background 0.15s;
+}
+
+.search-suggest__item:hover,
+.search-suggest__item:focus-visible {
+  background: var(--color-elevated);
+  outline: none;
+}
+
+.search-suggest__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+
+  border-radius: 10px;
+}
+
+.search-suggest__icon i {
+  width: 12px;
+  height: 12px;
+}
+
+
+.search-suggest__avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.search-suggest__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-suggest__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  direction: rtl;
+  font-weight: 600;
+}
+
+.search-suggest__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+}
+
+.search-suggest__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border-top: 1px solid var(--border-60);
+  border-radius: 0 0 10px 10px;
+}
+
+.search-suggest__footer i {
+  width: 14px;
+  height: 14px;
+}
+
+.search-suggest__footer:hover {
+  text-decoration: underline;
 }

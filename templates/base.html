@@ -25,22 +25,21 @@
     integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
     crossorigin="anonymous" referrerpolicy="no-referrer">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script
-  src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"
-  defer>
-</script>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js" defer>
+  </script>
 </head>
 <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
 <body>
   <div id="preloader" class="w-screen h-dvh fixed top-0 z-999 flex items-center justify-center">
     <!-- <div class="spinner spinner--xl"></div> -->
-     <div class="flex flex-col items-center justify-center gap-10">
-    <lottie-player class="" src="{% static 'images/lottieflow-chat-17-4-ff5a36-linear.json' %}" background="transparent" speed="1"
-      style="width: 80px; height: 80px;" loop autoplay>
-    </lottie-player>
-    <div class="text-center">
-      <h3 style="font-weight: 800;font-size: 24px; color: var(--color-primary);">TeamNest</h3>
-    </div>
+    <div class="flex flex-col items-center justify-center gap-10">
+      <lottie-player class="" src="{% static 'images/lottieflow-chat-17-4-ff5a36-linear.json' %}"
+        background="transparent" speed="1" style="width: 80px; height: 80px;" loop autoplay>
+      </lottie-player>
+      <div class="text-center">
+        <h3 style="font-weight: 800;font-size: 24px; color: var(--color-primary);">TeamNest</h3>
+      </div>
     </div>
   </div>
 
@@ -59,10 +58,11 @@
         </div>
       </div>
 
+
       <form class="header-search" action="{% url 'search_results' %}" method="get">
         <i data-lucide="search" class="header-search__icon" aria-hidden="true"></i>
-        <input type="text" id="globalSearchInput" name="q" placeholder="Search projects, skills, teammates..."
-          class="header-search__input" value="{{ q }}" />
+        <input type="search" autocomplete="off" id="globalSearchInput" name="q"
+          placeholder="Search projects, skills, teammates..." class="header-search__input" value="{{ q }}" />
         <button type="submit" class="header-search__submit" style="color: var(--color-primary); font-weight: 800;"
           aria-label="Search">
           <!-- <i data-lucide="search" aria-hidden="true"></i> -->
@@ -71,6 +71,17 @@
         <button type="button" class="header-search__close" onclick="closeGlobalSearch()" aria-label="Cancel search">
           <i data-lucide="x" aria-hidden="true"></i>
         </button>
+        <div class="search-suggest" role="listbox" aria-label="Search suggestions">
+
+          <div class="search-suggest__group">
+            <a href="{% url 'search_results' %}?q=react" class="search-suggest__item">
+              <span class="search-suggest__icon"><i data-lucide="search" class="search-suggest__icon"></i></span>
+              <span class="search-suggest__title">react</span>
+
+            </a>
+          </div>
+
+        </div>
       </form>
 
       <div class="header-actions">
@@ -97,10 +108,12 @@
         </button>
 
 
-        <button onclick="window.location.href='{% url 'notifications' %}'" class="icon-button" aria-label="Notifications">
+        <button onclick="window.location.href='{% url 'notifications' %}'" class="icon-button"
+          aria-label="Notifications">
           <i data-lucide="bell" class="icon-button__icon"></i>
           {% if unread_notification_count > 0 %}
-          <span class="icon-button__badge">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>
+          <span class="icon-button__badge">{% if unread_notification_count > 99 %}99+{% else %}{{
+            unread_notification_count }}{% endif %}</span>
           {% endif %}
         </button>
 
@@ -165,7 +178,7 @@
           <span>Discover Feed</span>
         </a>
 
-        
+
         {% if user %}
 
 
@@ -184,7 +197,7 @@
           {% endif %} ">
           <i data-lucide="folder-kanban" class="sidebar__link-icon"></i>
           <span>My Projects</span>
-          
+
         </a>
 
         <a href="{% url 'task_view' %}" class="sidebar__link
@@ -194,7 +207,7 @@
           {% endif %} ">
           <i data-lucide="list-todo" class="sidebar__link-icon"></i>
           <span>Tasks Management</span>
-          
+
         </a>
 
         <a href="{% url 'requests' %}" class="sidebar__link
@@ -269,8 +282,8 @@
     </aside>
     {% endblock sidebar %}
 
-      {% if request.resolver_match.url_name not in 'discover,signin,signup' %}
-      <div class="app-content">
+    {% if request.resolver_match.url_name not in 'discover,signin,signup' %}
+    <div class="app-content">
       <button onclick="window.history.back()" class="back-link app-content__back">
         <i data-lucide="arrow-left" class="back-link__icon"></i>
         <span>Back</span>
@@ -280,8 +293,8 @@
 
       {% endblock main %}
       {% if request.resolver_match.url_name != 'discover' %}
-      </div>
-      {% endif %}
+    </div>
+    {% endif %}
   </div>
 
   <!-- Mobile drawer navigation -->
@@ -384,7 +397,7 @@
         </div>
         <span class="brand__name">TeamNest</span>
       </div>
-  
+
       <div class="footer__right">
         <nav class="footer__links">
           <!-- <a href="#" class="footer__link">Privacy Policy</a>
