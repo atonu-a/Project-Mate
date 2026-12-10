@@ -1,5 +1,5 @@
 {% for project in projects %}
-<article class="post "
+<article class="post"
         {% if forloop.last and page_obj.has_next %}
         hx-get="?{% if feed %}feed={{ feed }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}target={{ posts_target|default:'#projects-list'|urlencode }}&indicator={{ posts_indicator|default:'#infiniteLoader'|urlencode }}&page={{ page_obj.next_page_number }}"
                 hx-trigger="revealed"

@@ -67,7 +67,7 @@
       <form class="header-search" action="{% url 'search_results' %}" method="get">
         <i data-lucide="search" class="header-search__icon" aria-hidden="true"></i>
         <input type="text" id="globalSearchInput" name="q" placeholder="Search projects, skills, teammates..."
-          class="header-search__input" value="{{ q }}" />
+          class="header-search__input" value="{{ q }}" required />
         <button type="submit" class="header-search__submit" style="color: var(--color-primary); font-weight: 800;"
           aria-label="Search">
           <!-- <i data-lucide="search" aria-hidden="true"></i> -->
@@ -117,7 +117,7 @@
         </button>
         <div class="user-menu">
           <button onclick="toggleUserMenu()" class="user-menu__trigger" aria-label="Account menu">
-            <img src="{{ profile.profile_pic_url }}" alt="Alex Rivera" class="user-menu__avatar" />
+            <img src="{{ profile.profile_pic_url }}" alt="{{ user.username }}" class="user-menu__avatar" />
             <span class="user-menu__name">{{ user.username }}</span>
             <i data-lucide="chevron-down" class="user-menu__chevron"></i>
           </button>
@@ -297,10 +297,17 @@
         <div class="brand__logo">
           <i class="fa-solid fa-users brand__logo-icon"></i>
         </div>
-        <span class="mobile-menu__name">TeamNest</span>
+        <!-- <span class="mobile-menu__name">TeamNest</span> -->
       </div>
+      <div class="flex gap-2">
+      <button onclick="toggleTheme()" id="themeToggleBtn" class="mobile-menu__close" title="Toggle Theme"
+        aria-label="Toggle theme">
+        <i data-lucide="sun" class="theme-icon-sun"></i>
+        <i data-lucide="moon" class="theme-icon-moon"></i>
+      </button>
       <button onclick="toggleMobileMenu()" class="mobile-menu__close" aria-label="Close menu"><i data-lucide="x"
           class="mobile-menu__close-icon"></i></button>
+          </div>
     </div>
     <nav class="mobile-menu__list">
       <a href="{% url 'discover' %}" class="mobile-menu__link">
@@ -360,11 +367,6 @@
         <i data-lucide="info" class="mobile-menu__link-icon"></i>
         <span>About</span>
       </a>
-      <button onclick="toggleTheme()" id="themeToggleBtn" class="mobile-menu__link" title="Toggle Theme"
-        aria-label="Toggle theme">
-        <i data-lucide="sun-moon" class="mobile-menu__link-icon mobile-menu__link-icon--success"></i>
-        Change Theme
-      </button>
     </nav>
   </div>
 
