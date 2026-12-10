@@ -1157,6 +1157,7 @@ textarea::placeholder {
   backdrop-filter: blur(12px);
 }
 
+
 .mobile-menu.is-open {
   display: flex;
 }
@@ -2649,16 +2650,68 @@ textarea::placeholder {
   color: var(--color-text-muted);
 }
 
-/* সাধারণ অবস্থায় লোডার লুকানো থাকবে */
+
 .htmx-indicator {
   display: none;
 }
-/* রিকোয়েস্ট চলাকালীন লোডার দেখাবে */
+
 /* .htmx-request .htmx-indicator,
 .htmx-request.htmx-indicator {
   display: block;
 } */
+/* Skeleton loader ---------------------------------------------------------- */
 
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  color: transparent !important;
+  background: var(--color-elevated);
+  border-radius: 8px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-text) 8%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton--circle {
+  border-radius: 50%;
+}
+
+.skeleton--text {
+  display: block;
+  height: 0.875em;
+  width: 100%;
+  margin: 0.4em 0;
+  border-radius: 6px;
+}
+
+.skeleton--text:last-child {
+  width: 60%;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
 
 @media (min-width: 480px) {
   .post__media {

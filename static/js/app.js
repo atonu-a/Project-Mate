@@ -13,6 +13,9 @@ function toggleTheme() {
 window.onload = function () {
   if (typeof lucide !== "undefined") lucide.createIcons();
 };
+document.body.addEventListener("htmx:afterSwap", function () {
+  lucide.createIcons();
+});
 /* ---------- Menus ---------- */
 function toggleUserMenu() {
   const menu = document.getElementById("userDropdown");

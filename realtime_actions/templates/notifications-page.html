@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block main %}
+  <main class="page-main page-main--narrow">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">Stay updated on join requests, project milestones, and team messages.</p>
+      </div>
+    </div>
+
+    <form method="post" class="text-center" action="{% url 'mark_as_read' %}">
+      {% csrf_token %}
+      <button class="public-profile__headline" type="submit">Mark all as read</button>
+    </form>
+    <div id="notice-list" class="notice-list">
+      {% include 'partials/notification.html' %}
+    </div>
+    {% comment %} {% if not page_obj.has_next %}
+      <div id="noticeLoader" class="notice-loader">
+        <a href="" class="notice skeleton"></a>
+      </div>
+    {% endif %} {% endcomment %}
+  </main>
+{% endblock %}
