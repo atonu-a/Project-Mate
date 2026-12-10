@@ -1157,6 +1157,7 @@ textarea::placeholder {
   backdrop-filter: blur(12px);
 }
 
+
 .mobile-menu.is-open {
   display: flex;
 }
