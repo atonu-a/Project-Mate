@@ -35,6 +35,8 @@
 											30 Connections Page
                       31 Settings Page
                       32 Task Management Page
+                      33 Chatbot Foalting Button
+                      34 Search suggestions
    ========================================================================== */
 
 /* 1. Design tokens ------------------------------------------------------- */
@@ -6529,6 +6531,22 @@ textarea::placeholder {
   gap: 10px;
   margin-top: 8px;
 }
+.modal-box__img {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 26rem;
+  border-radius: 20px;
+  background-color: var(--color-bg);
+}
+.modal-box__img a {
+  border-radius: 50%;
+  padding: 4px;
+}
+.modal-box__img img{
+  border-radius: 12px;
+}
 
 
 /* 32. Task management ---------------------------------------------------------- */
@@ -6849,7 +6867,14 @@ textarea::placeholder {
   outline-offset: 3px;
 }
 
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
 /* পালস রিং */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
+=======
+/* পালস রিং */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
 .btn-chatbot::after {
   content: "";
   position: absolute;
@@ -6867,7 +6892,15 @@ textarea::placeholder {
   100% { opacity: 0; }
 }
 
+<<<<<<< HEAD
+<<<<<<< HEAD
+
+=======
 /* ডেস্কটপে একটু বড় বাটন */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
+=======
+/* ডেস্কটপে একটু বড় বাটন */
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
 @media (min-width: 768px) {
   .btn-chatbot {
     height: 60px;
@@ -6887,4 +6920,144 @@ textarea::placeholder {
     transition: none;
     animation: none;
   }
+<<<<<<< HEAD
+<<<<<<< HEAD
 }
+
+
+
+/* Search suggestions ------------------------------------------------------ */
+
+.header-search:focus-within .search-suggest {
+  display: flex;
+}
+
+.search-suggest {
+  /* display: none; */
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 70;
+  flex-direction: column;
+  width: max(100%, 275px);
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-80);
+  border-radius: 16px;
+  box-shadow: var(--shadow-2xl);
+  animation: modalIn 0.15s ease-out;
+}
+
+.search-suggest__group + .search-suggest__group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-60);
+}
+
+.search-suggest__heading {
+  padding: 6px 10px 4px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.search-suggest__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--color-text);
+  transition: background 0.15s;
+}
+
+.search-suggest__item:hover,
+.search-suggest__item:focus-visible {
+  background: var(--color-elevated);
+  outline: none;
+}
+
+.search-suggest__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+
+  border-radius: 10px;
+}
+
+.search-suggest__icon i {
+  width: 12px;
+  height: 12px;
+}
+
+
+.search-suggest__avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.search-suggest__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-suggest__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  direction: rtl;
+  font-weight: 600;
+}
+
+.search-suggest__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+}
+
+.search-suggest__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border-top: 1px solid var(--border-60);
+  border-radius: 0 0 10px 10px;
+}
+
+.search-suggest__footer i {
+  width: 14px;
+  height: 14px;
+}
+
+.search-suggest__footer:hover {
+  text-decoration: underline;
+}
+=======
+}
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
+=======
+}
+>>>>>>> c148d1d823c3467de3e5cc32b196b7edd9f5d371
+

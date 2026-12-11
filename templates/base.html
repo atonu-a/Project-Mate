@@ -68,10 +68,11 @@
         </div>
       </div>
 
+
       <form class="header-search" action="{% url 'search_results' %}" method="get">
         <i data-lucide="search" class="header-search__icon" aria-hidden="true"></i>
-        <input type="text" id="globalSearchInput" name="q" placeholder="Search projects, skills, teammates..."
-          class="header-search__input" value="{{ q }}" required />
+        <input type="search" autocomplete="off" id="globalSearchInput" name="q"
+          placeholder="Search projects, skills, teammates..." class="header-search__input" value="{{ q }}" required />
         <button type="submit" class="header-search__submit" style="color: var(--color-primary); font-weight: 800;"
           aria-label="Search">
           <!-- <i data-lucide="search" aria-hidden="true"></i> -->
@@ -80,6 +81,17 @@
         <button type="button" class="header-search__close" onclick="closeGlobalSearch()" aria-label="Cancel search">
           <i data-lucide="x" aria-hidden="true"></i>
         </button>
+        <!-- <div class="search-suggest" role="listbox" aria-label="Search suggestions">
+
+          <div class="search-suggest__group">
+            <a href="{% url 'search_results' %}?q=react" class="search-suggest__item">
+              <span class="search-suggest__icon"><i data-lucide="search" class="search-suggest__icon"></i></span>
+              <span class="search-suggest__title">react</span>
+
+            </a>
+          </div>
+
+        </div> -->
       </form>
 
       <div class="header-actions">
