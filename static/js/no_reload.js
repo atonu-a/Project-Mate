@@ -145,7 +145,9 @@ document.addEventListener("submit", async (e) => {
         return;
       }
 
-      const list = form.nextElementSibling;
+      // The comment list can appear before the composer (posts and detail views).
+      const list = form.closest(".post__comments, #comments")
+        ?.querySelector(".comment-list");
 
       if (!list) {
         return;
