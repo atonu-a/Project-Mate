@@ -125,15 +125,18 @@ function showToast(message, type = "success") {
   const container = document.getElementById("toastContainer");
   if (!container) return;
 
-  const isSuccess = type === "success";
+  const toastTypes = {
+    success: { icon: "check-circle-2" },
+    info: { icon: "info" },
+    warning: { icon: "triangle-alert" },
+    error: { icon: "circle-alert" },
+  };
+  const toastType = toastTypes[type] ? type : "info";
   const toast = document.createElement("div");
-  toast.className = `toast ${isSuccess ? "toast--success" : "toast--info"}`;
+  toast.className = `toast toast--${toastType}`;
 
   const icon = document.createElement("i");
-  icon.setAttribute(
-    "data-lucide",
-    isSuccess ? "check-circle-2" : "alert-circle",
-  );
+  icon.setAttribute("data-lucide", toastTypes[toastType].icon);
   icon.className = "toast__icon";
 
   const text = document.createElement("span");
@@ -168,7 +171,7 @@ function respondToRequest(btn, decision) {
         : "Accepted join request!",
     );
   } else {
-    showToast("Declined request", "info");
+    showToast("Declined request", "warning");
   }
 
   if (actions) {
@@ -294,12 +297,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   messageElements.forEach((el) => {
     const message = el.getAttribute("data-message");
-    let type = el.getAttribute("data-type");
-
-    if (type === "error") {
-      type = "info";
-    }
-
+    const type = (el.getAttribute("data-type") || "")
+      .split(/\s+/)
+      .find((tag) => ["success", "info", "warning", "error"].includes(tag));
     showToast(message, type);
   });
 });
@@ -506,7 +506,7 @@ document.addEventListener("click", async (e) => {
 
     showToast("Link copied to clipboard!");
   } catch (error) {
-    showToast("Unable to copy link. Please try again.");
+    showToast("Unable to copy link. Please try again.", "error");
     console.error("Clipboard error:", error);
   }
 });

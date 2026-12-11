@@ -34,7 +34,7 @@ def send_request(request, slug):
         # Already Member?
         already_member = ProjectMember.objects.filter(project = project, user = request.user).exists()
         if already_member:
-            messages.error(request, "You are already a member of this project!")
+            messages.warning(request, "You are already a member of this project!")
             return redirect(next_url)
         
         
@@ -112,7 +112,7 @@ def accept_request(request, request_id):
     if member_count >= join_request.project.team_size:
         join_request.status = "Rejected"
         join_request.save()
-        messages.error(request, "Team is already full. Request rejected")
+        messages.warning(request, "Team is already full. Request rejected")
         return redirect("requests")
     
     
@@ -174,7 +174,7 @@ def remove_member(request, slug, username):
             messages.error(request, "You are not authorized to remove anyone from a project.")
             return redirect("project_detail", slug=project.slug)
         if member.user == project.owner_name:
-            messages.error(request, "You cannot leave from your own project.")
+            messages.warning(request, "You cannot leave from your own project.")
             return redirect("project_detail", slug=project.slug)
         member.delete()
         JoinRequest.objects.filter(
@@ -226,7 +226,7 @@ def leave_project(request, slug):
                 return redirect("project_detail", slug)
         
         else :
-            messages.error(request,"You are not member of this project!")
+            messages.warning(request, "You are not a member of this project!")
         
     return redirect("project_detail", slug)
   
