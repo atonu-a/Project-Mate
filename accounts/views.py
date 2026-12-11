@@ -404,7 +404,7 @@ def change_privacy(request):
             profile.privacy = request.POST.get('privacy')
             
             profile.save()
-            messages.info(request,"Privacy settings has been changed.")
+            messages.success(request, "Privacy settings have been changed.")
             return redirect("settings") 
     
     else:

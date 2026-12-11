@@ -32,7 +32,7 @@ document.addEventListener("submit", async (e) => {
       return;
     }
     if (!data.success) {
-      showToast(data.message);
+      showToast(data.message, "error");
       return;
     }
     const btn = form.querySelector(".reaction");
@@ -67,7 +67,7 @@ document.addEventListener("submit", async (e) => {
     }
 
     if (!save_data.success) {
-      showToast(save_data.message);
+      showToast(save_data.message, "error");
       return;
     }
     const save_btn = form.querySelector(".save-btn");
@@ -96,7 +96,7 @@ document.addEventListener("submit", async (e) => {
     }
 
     if (!data.success) {
-      showToast(data.message);
+      showToast(data.message, "error");
       return;
     }
 
@@ -141,7 +141,7 @@ document.addEventListener("submit", async (e) => {
       }
 
       if (!response.ok || !data.success) {
-        showToast(data.error || "Comment could not be submitted.");
+        showToast(data.error || "Comment could not be submitted.", "error");
         return;
       }
 
@@ -157,7 +157,7 @@ document.addEventListener("submit", async (e) => {
       input.value = "";
     } catch (error) {
       console.error("Comment submission failed:", error);
-      showToast("Something went wrong. Please try again.");
+      showToast("Something went wrong. Please try again.", "error");
     }
   }
 
@@ -189,7 +189,7 @@ document.addEventListener("submit", async (e) => {
       }
 
       if (!response.ok || !data.success) {
-        showToast(data.error || "Comment could not be submitted.");
+        showToast(data.error || "Comment could not be submitted.", "error");
         return;
       }
 
@@ -220,7 +220,7 @@ document.addEventListener("submit", async (e) => {
       form.hidden = true;
     } catch (error) {
       console.error("Comment submission failed:", error);
-      showToast("Something went wrong. Please try again.");
+      showToast("Something went wrong. Please try again.", "error");
     }
   }
 
@@ -243,7 +243,7 @@ document.addEventListener("submit", async (e) => {
       const data = await response.json();
 
       if (!response.ok || !data.success){
-        showToast(data.error || "Comment could not be editted,");
+        showToast(data.error || "Comment could not be editted,", "error");
         return;
       }
 
@@ -260,7 +260,7 @@ document.addEventListener("submit", async (e) => {
     }
     catch (error){
       console.error("something went wrong")
-      showToast("Something went wrong. Please try again.")
+      showToast("Something went wrong. Please try again.", "error")
     }
   }
 
