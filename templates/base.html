@@ -253,7 +253,7 @@
 
 
 
-    {% if request.resolver_match.url_name not in 'discover,signin,signup, overview' %}
+    {% if request.resolver_match.url_name not in 'discover,signin,signup, overview, complete_profile' %}
     <div class="app-content">
       <button onclick="window.history.back()" class="back-link app-content__back">
         <i data-lucide="arrow-left" class="back-link__icon"></i>
