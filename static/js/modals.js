@@ -55,16 +55,29 @@ function closeCancelReqModal(slug) {
 
 // Teammate remove modal open
 function openRemoveModal(slug) {
-    console.log("function called")
   const modal = document.getElementById(`remove-modal-${slug}`);
   if (!modal) return;
   modal.hidden = false;
 }
 // Teammate remove modal close
 function closeRemoveModal(slug) {
-  console.log("function called")
   const modal = document.getElementById(`remove-modal-${slug}`);
   console.log(modal);
+  if (!modal) return;
+  modal.hidden = true;
+}
+
+
+// Profile pic preview modal open
+function openPreviewModal(username) {
+  const modal = document.getElementById(`image-preview-${username}`);
+  console.log(modal)
+  if (!modal) return;
+  modal.hidden = false;
+}
+// profile pic modal close
+function closePreviewModal(username) {
+  const modal = document.getElementById(`image-preview-${username}`);
   if (!modal) return;
   modal.hidden = true;
 }

@@ -155,7 +155,6 @@ function showToast(message, type = "success") {
   }, 3500);
 }
 
-
 /* ---------- Join requests ---------- */
 // Called from the Accept / Reject buttons on requests.html
 function respondToRequest(btn, decision) {
@@ -532,11 +531,10 @@ function switchSearchTab(tabBtn, panelId) {
   const panel = document.getElementById(panelId);
   if (panel) panel.classList.add("is-active");
 
-
   const tabNames = {
-    tabAssignedByMe : "assigned_by_me",
+    tabAssignedByMe: "assigned_by_me",
     tabAssignedToMe: "assigned_to_me",
-    tabReview : "review"
+    tabReview: "review",
   };
 
   const tab = tabNames[panelId];
@@ -546,13 +544,12 @@ function switchSearchTab(tabBtn, panelId) {
   window.history.replaceState({}, "", url);
 }
 
-
 /* Comments more action toggle button */
-try{
+try {
   const containers = document.querySelectorAll(".comment--more__container");
 
-  containers.forEach((container) =>{
-    const btn = container.querySelector("button")
+  containers.forEach((container) => {
+    const btn = container.querySelector("button");
     const dropdown = container.querySelector(".comment--more__actions");
 
     btn.addEventListener("click", (e) => {
@@ -560,43 +557,42 @@ try{
       dropdown.classList.toggle("hide");
     });
 
-    document.addEventListener("click", () =>{
+    document.addEventListener("click", () => {
       dropdown.classList.add("hide");
     });
   });
-
+} catch (error) {
+  console.error("something went's wrong");
 }
-catch (error) {
-  console.error("something went's wrong")
-}
-
 
 // Comments editing system
 
 function startEditComment(btn) {
-  console.log("function called")
-  const comment = btn.closest('.comment');
-  const bubble = comment.querySelector(':scope > .comment__body > .comment__bubble');
-  const text = bubble.querySelector('.comment__text');
-  const form = bubble.querySelector('.comment__edit-form');
+  console.log("function called");
+  const comment = btn.closest(".comment");
+  const bubble = comment.querySelector(
+    ":scope > .comment__body > .comment__bubble",
+  );
+  const text = bubble.querySelector(".comment__text");
+  const form = bubble.querySelector(".comment__edit-form");
 
   // comment.querySelector('.comment__menu-list').hidden = true;
   text.hidden = true;
   form.hidden = false;
-  const input = form.querySelector('textarea');
+  const input = form.querySelector("textarea");
   input.focus();
   input.setSelectionRange(input.value.length, input.value.length);
 }
 
 function cancelEditComment(btn) {
-  const bubble = btn.closest('.comment__bubble');
-  bubble.querySelector('.comment__text').hidden = false;
-  const form = bubble.querySelector('.comment__edit-form');
-  form.querySelector('textarea').value = bubble.querySelector('.comment__text').textContent.trim();
+  const bubble = btn.closest(".comment__bubble");
+  bubble.querySelector(".comment__text").hidden = false;
+  const form = bubble.querySelector(".comment__edit-form");
+  form.querySelector("textarea").value = bubble
+    .querySelector(".comment__text")
+    .textContent.trim();
   form.hidden = true;
 }
-
-
 
 // Task Details TOggle
 document.addEventListener("click", (e) => {
@@ -608,4 +604,46 @@ document.addEventListener("click", (e) => {
   const isOpen = btn.getAttribute("aria-expanded") === "true";
   btn.setAttribute("aria-expanded", String(!isOpen));
   details.hidden = isOpen;
+});
+
+// Search Bar Suggestions
+const items = [
+  "Django",
+  "Django REST Framework",
+  "Python",
+  "JavaScript",
+  "React",
+  "Node.js",
+  "HTML",
+  "CSS",
+  "Bootstrap",
+  "Tailwind CSS",
+];
+
+const searchInput = document.getElementById("globalSearchInput");
+const suggestions = document.getElementById("suggestions");
+
+searchInput.addEventListener("input", function () {
+  const query = this.value.toLowerCase().trim();
+
+  suggestions.innerHTML = "";
+
+  if (!query) {
+    return;
+  }
+
+  const results = items.filter((item) => item.toLowerCase().includes(query));
+
+  results.forEach((item) => {
+    const li = document.createElement("li");
+
+    li.textContent = item;
+
+    li.addEventListener("click", () => {
+      searchInput.value = item;
+      suggestions.innerHTML = "";
+    });
+
+    suggestions.appendChild(li);
+  });
 });

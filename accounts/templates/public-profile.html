@@ -12,8 +12,8 @@
     {% endif %}
 
     <div class="public-profile__hero-content">
-      <img src="{{ public_profile.profile.profile_pic_url }}"
-        alt="{{ public_profile.first_name }} {{ public_profile.last_name }}" class="public-profile__avatar" />
+      <img onclick="openPreviewModal('{{public_profile.username}}')" src="{{ public_profile.profile.profile_pic_url }}"
+        alt="{{ public_profile.get_full_name }}" class="public-profile__avatar" />
 
       <div class="public-profile__identity">
         <div class="public-profile__heading">
@@ -199,4 +199,5 @@
   </div>
   {% endif %}
 </main>
+{% include "modals/image-preview.html" %}
 {% endblock %}
