@@ -119,10 +119,6 @@
                 </div>
             </div>
         </div>
-
-        <div class="flex justify-center items-center">
-            <button class="btn-primary btn-primary--lg"><i class="fa-solid fa-hand-holding-heart"></i> Support Us</button>
-        </div>
     </section>
 
     <!-- FAQ -->
@@ -175,6 +171,9 @@
         </div>
     </section> -->
 
+    {% if not request.user.is_authenticated %}
+    
+
     <section class="final-cta">
         <h2 class="final-cta__title">Ready to find your team?</h2>
         <p class="final-cta__text">Create your profile and start discovering people who can help build what you're
@@ -185,6 +184,7 @@
         </button>
     </section>
 
+    {% endif %}
 </main>
 
 <div id="toastContainer" class="toast-container"></div>
