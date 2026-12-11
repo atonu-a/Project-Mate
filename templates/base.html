@@ -34,6 +34,8 @@
 <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
 
 <body>
+
+
   <div id="preloader" class="w-screen h-dvh fixed top-0 z-999 flex items-center justify-center">
     <!-- <div class="spinner spinner--xl"></div> -->
     <div class="flex flex-col items-center justify-center gap-10">
@@ -49,6 +51,8 @@
   <div id="page-loader">
     <div class="loading-progress"></div>
   </div>
+
+
 
   <!-- Top navigation -->
   {% block header %}
@@ -156,6 +160,8 @@
   </header>
   {% endblock header%}
 
+
+  {% comment %} Main Interface {% endcomment %}
   <div class="app-layout">
     <!-- Sidebar navigation (desktop) -->
     {% block sidebar %}
@@ -240,42 +246,14 @@
           <span>About</span>
         </a>
 
-        {% if user %}
-        <div class="sidebar__heading sidebar__heading--spaced">Collaboration</div>
-
-        <a onclick="showToast('Comming Soon')" class="sidebar__link 
-          {% if request.path == '/messages' %}
-            is-active
-          {% endif %} ">
-          <i data-lucide="message-square" class="sidebar__link-icon"></i>
-          <span>Messages</span>
-          <span class="sidebar__dot"></span>
-        </a>
-
-        <a href="{% url 'notifications' %}" class="sidebar__link 
-          {% if request.path == '/notifications/' %}
-            is-active
-          {% endif %} ">
-          <i data-lucide="bell" class="sidebar__link-icon"></i>
-          <span>Notifications</span>
-          <span class="sidebar__count sidebar__count--alert">{{ unread_notification_count }}</span>
-        </a>
-
-        <a href="{% url 'profile' user.username%}" class="sidebar__link 
-          {% if request.path == '/profile/' %}
-            is-active
-          {% endif %} ">
-          <i data-lucide="user-circle" class="sidebar__link-icon"></i>
-          <span>My Profile</span>
-        </a>
-
-        {% endif %}
 
       </div>
     </aside>
     {% endblock sidebar %}
 
-    {% if request.resolver_match.url_name not in 'discover,signin,signup' %}
+
+
+    {% if request.resolver_match.url_name not in 'discover,signin,signup, overview, complete_profile' %}
     <div class="app-content">
       <button onclick="window.history.back()" class="back-link app-content__back">
         <i data-lucide="arrow-left" class="back-link__icon"></i>
@@ -408,6 +386,9 @@
       </div>
     </div>
   </footer>
+
+
+
 <link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
 <script src="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js"></script>
 <script>

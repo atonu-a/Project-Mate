@@ -4,7 +4,7 @@
 {% block header %}
 <header class="site-header">
     <div class="site-header__inner">
-        <div class="brand" onclick="window.location.href='{% url 'home' %}'">
+        <div class="brand" onclick="showToast('Please fill the required information and click the Complete button to redirect.', type='error')">
             <div class="brand__logo">
                 <i class="fa-solid fa-users brand__logo-icon"></i>
             </div>
