@@ -522,7 +522,6 @@ textarea::placeholder {
 
 .header-search__submit {
   position: absolute;
-  top: 50%;
   right: 6px;
   display: inline-flex;
   align-items: center;
@@ -535,12 +534,11 @@ textarea::placeholder {
   border: 0;
   border-radius: 8px;
   cursor: pointer;
-  transform: translateY(-50%);
 }
 
 .header-search__submit:hover {
   color: var(--color-text);
-  background: var(--color-elevated);
+
 }
 
 .header-search__submit svg {
@@ -4025,7 +4023,16 @@ textarea::placeholder {
 }
 
 .toast--info {
-  --tone: var(--color-primary);
+  --tone: var(--color-accent);
+}
+.toast--success {
+  --tone: var(--color-success);
+}
+.toast--error {
+  --tone: var(--color-danger);
+}
+.toast--warning {
+  --tone: var(--color-warning);
 }
 
 .toast.is-visible {
