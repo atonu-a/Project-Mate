@@ -1,5 +1,14 @@
 {% for project in projects %}
-<article class="post ">
+<article class="post"
+        {% if forloop.last and page_obj.has_next %}
+        hx-get="?{% if feed %}feed={{ feed }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}target={{ posts_target|default:'#projects-list'|urlencode }}&indicator={{ posts_indicator|default:'#infiniteLoader'|urlencode }}&page={{ page_obj.next_page_number }}"
+                hx-trigger="revealed"
+                hx-target="{{ posts_target|default:'#projects-list' }}"
+                hx-swap="beforeend"
+                hx-indicator="{{ posts_indicator|default:'#infiniteLoader' }}"
+
+        {% endif %}
+    >
     <div class="post__head">
         <div class="post__author">
             <img src="{{ project.owner_name.profile.profile_pic_url }}" alt="{{ project.owner_name.username }}"
@@ -218,6 +227,11 @@
     <h3 class="empty-state__title">No projects found</h3>
 </div>
 {% endfor %}
+
+
+<!-- Tells JS if there are more pages left -->
+<div class="pagination-status" data-has-next="{{ page_obj.has_next|yesno:'true,false' }}" hidden></div>
+
 
 {% for project in projects %}
 {% include "modals/modal.html" %}

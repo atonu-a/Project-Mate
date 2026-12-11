@@ -12,6 +12,7 @@ from interactions.models import JoinRequest
 from home.views import get_posts
 from interactions.models import Follow
 from django.db.models import Count, Q
+from django.core.paginator import Paginator
 from datetime import timedelta
 
 
@@ -279,15 +280,21 @@ def profile(request, username ):
             
             if not already:
                 ProfileView.objects.create(profile=user.profile, viewer=request.user)
+
+    page_obj = Paginator(projects, 1).get_page(request.GET.get("page", 1))
         
     context = {
-        "projects": projects,
+        "projects": page_obj,
+        "page_obj": page_obj,
         "project_count": projects.count(),
         "date_joined": user.date_joined,
         # "is_following": is_following,
         "followers_count" : followers_count,
         "following_count" : following_count,
     }
+
+    if request.headers.get("HX-Request"):
+        return render(request, "posts.html", context)
 
     if request.user == user:
         context["profile"] = profile
@@ -397,7 +404,7 @@ def change_privacy(request):
             profile.privacy = request.POST.get('privacy')
             
             profile.save()
-            messages.info(request,"Privacy settings has been changed.")
+            messages.success(request, "Privacy settings have been changed.")
             return redirect("settings") 
     
     else:

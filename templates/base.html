@@ -18,6 +18,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+    integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
+
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
   <link rel="stylesheet" href="{% static 'css/style.css' %}" />
@@ -31,6 +34,8 @@
 <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
 
 <body>
+
+
   <div id="preloader" class="w-screen h-dvh fixed top-0 z-999 flex items-center justify-center">
     <!-- <div class="spinner spinner--xl"></div> -->
     <div class="flex flex-col items-center justify-center gap-10">
@@ -46,6 +51,8 @@
   <div id="page-loader">
     <div class="loading-progress"></div>
   </div>
+
+
 
   <!-- Top navigation -->
   {% block header %}
@@ -65,7 +72,7 @@
       <form class="header-search" action="{% url 'search_results' %}" method="get">
         <i data-lucide="search" class="header-search__icon" aria-hidden="true"></i>
         <input type="search" autocomplete="off" id="globalSearchInput" name="q"
-          placeholder="Search projects, skills, teammates..." class="header-search__input" value="{{ q }}" />
+          placeholder="Search projects, skills, teammates..." class="header-search__input" value="{{ q }}" required />
         <button type="submit" class="header-search__submit" style="color: var(--color-primary); font-weight: 800;"
           aria-label="Search">
           <!-- <i data-lucide="search" aria-hidden="true"></i> -->
@@ -119,14 +126,14 @@
           {% endif %}
         </button>
 
-        <button onclick="showToast('Comming Soon')" class="icon-button " aria-label="Messages">
+        <button onclick="showToast('Coming soon.', 'info')" class="icon-button " aria-label="Messages">
           <i data-lucide="message-square" class="icon-button__icon"></i>
           <span class="icon-button__ping"></span>
           <span class="icon-button__dot "></span>
         </button>
         <div class="user-menu">
           <button onclick="toggleUserMenu()" class="user-menu__trigger" aria-label="Account menu">
-            <img src="{{ profile.profile_pic_url }}" alt="Alex Rivera" class="user-menu__avatar" />
+            <img src="{{ profile.profile_pic_url }}" alt="{{ user.username }}" class="user-menu__avatar" />
             <span class="user-menu__name">{{ user.username }}</span>
             <i data-lucide="chevron-down" class="user-menu__chevron"></i>
           </button>
@@ -165,6 +172,8 @@
   </header>
   {% endblock header%}
 
+
+  {% comment %} Main Interface {% endcomment %}
   <div class="app-layout">
     <!-- Sidebar navigation (desktop) -->
     {% block sidebar %}
@@ -249,42 +258,14 @@
           <span>About</span>
         </a>
 
-        {% if user %}
-        <div class="sidebar__heading sidebar__heading--spaced">Collaboration</div>
-
-        <a onclick="showToast('Comming Soon')" class="sidebar__link 
-          {% if request.path == '/messages' %}
-            is-active
-          {% endif %} ">
-          <i data-lucide="message-square" class="sidebar__link-icon"></i>
-          <span>Messages</span>
-          <span class="sidebar__dot"></span>
-        </a>
-
-        <a href="{% url 'notifications' %}" class="sidebar__link 
-          {% if request.path == '/notifications/' %}
-            is-active
-          {% endif %} ">
-          <i data-lucide="bell" class="sidebar__link-icon"></i>
-          <span>Notifications</span>
-          <span class="sidebar__count sidebar__count--alert">{{ unread_notification_count }}</span>
-        </a>
-
-        <a href="{% url 'profile' user.username%}" class="sidebar__link 
-          {% if request.path == '/profile/' %}
-            is-active
-          {% endif %} ">
-          <i data-lucide="user-circle" class="sidebar__link-icon"></i>
-          <span>My Profile</span>
-        </a>
-
-        {% endif %}
 
       </div>
     </aside>
     {% endblock sidebar %}
 
-    {% if request.resolver_match.url_name not in 'discover,signin,signup' %}
+
+
+    {% if request.resolver_match.url_name not in 'discover,signin,signup, overview, complete_profile' %}
     <div class="app-content">
       <button onclick="window.history.back()" class="back-link app-content__back">
         <i data-lucide="arrow-left" class="back-link__icon"></i>
@@ -306,10 +287,17 @@
         <div class="brand__logo">
           <i class="fa-solid fa-users brand__logo-icon"></i>
         </div>
-        <span class="mobile-menu__name">TeamNest</span>
+        <!-- <span class="mobile-menu__name">TeamNest</span> -->
       </div>
+      <div class="flex gap-2">
+      <button onclick="toggleTheme()" id="themeToggleBtn" class="mobile-menu__close" title="Toggle Theme"
+        aria-label="Toggle theme">
+        <i data-lucide="sun" class="theme-icon-sun"></i>
+        <i data-lucide="moon" class="theme-icon-moon"></i>
+      </button>
       <button onclick="toggleMobileMenu()" class="mobile-menu__close" aria-label="Close menu"><i data-lucide="x"
           class="mobile-menu__close-icon"></i></button>
+          </div>
     </div>
     <nav class="mobile-menu__list">
       <a href="{% url 'discover' %}" class="mobile-menu__link">
@@ -369,11 +357,6 @@
         <i data-lucide="info" class="mobile-menu__link-icon"></i>
         <span>About</span>
       </a>
-      <button onclick="toggleTheme()" id="themeToggleBtn" class="mobile-menu__link" title="Toggle Theme"
-        aria-label="Toggle theme">
-        <i data-lucide="sun-moon" class="mobile-menu__link-icon mobile-menu__link-icon--success"></i>
-        Change Theme
-      </button>
     </nav>
   </div>
 
@@ -415,15 +398,18 @@
       </div>
     </div>
   </footer>
-<link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
+
+
+
+<!-- <link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
 <script src="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js"></script>
-<script>
+{% comment %} <script>
   fetch("https://vdk-viber-runtime-prod.bot.botpress.host/edge/bots/ab62ea18-f0d0-412e-a069-8e284e5cd99a/config")
     .then((res) => res.json())
     .then(({ webchat }) =>
       VdkEdgeWebchat.mount({ ...webchat, mode: "bubble", baseUrl: "https://vdk-viber-runtime-prod.bot.botpress.host", botId: "ab62ea18-f0d0-412e-a069-8e284e5cd99a" })
     )
-</script>
+</script> {% endcomment %} -->
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
   <script src="{% static 'js/app.js' %}"></script>

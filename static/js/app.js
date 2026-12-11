@@ -13,6 +13,9 @@ function toggleTheme() {
 window.onload = function () {
   if (typeof lucide !== "undefined") lucide.createIcons();
 };
+document.body.addEventListener("htmx:afterSwap", function () {
+  lucide.createIcons();
+});
 /* ---------- Menus ---------- */
 function toggleUserMenu() {
   const menu = document.getElementById("userDropdown");
@@ -122,15 +125,18 @@ function showToast(message, type = "success") {
   const container = document.getElementById("toastContainer");
   if (!container) return;
 
-  const isSuccess = type === "success";
+  const toastTypes = {
+    success: { icon: "check-circle-2" },
+    info: { icon: "info" },
+    warning: { icon: "triangle-alert" },
+    error: { icon: "circle-alert" },
+  };
+  const toastType = toastTypes[type] ? type : "info";
   const toast = document.createElement("div");
-  toast.className = `toast ${isSuccess ? "toast--success" : "toast--info"}`;
+  toast.className = `toast toast--${toastType}`;
 
   const icon = document.createElement("i");
-  icon.setAttribute(
-    "data-lucide",
-    isSuccess ? "check-circle-2" : "alert-circle",
-  );
+  icon.setAttribute("data-lucide", toastTypes[toastType].icon);
   icon.className = "toast__icon";
 
   const text = document.createElement("span");
@@ -164,7 +170,7 @@ function respondToRequest(btn, decision) {
         : "Accepted join request!",
     );
   } else {
-    showToast("Declined request", "info");
+    showToast("Declined request", "warning");
   }
 
   if (actions) {
@@ -257,13 +263,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (parentForm) {
       parentForm.addEventListener("submit", function (e) {
-        const btnTxt = btn.dataset.text || btn.textContent.trim() || "Loading";
         btn.dataset.originalHtml = btn.innerHTML;
 
-        btn.innerHTML = `
-                   <span class="spinner spinner--sm spinner--on-primary" role="status" aria-hidden="true"></span>
+        const spinnerColorClass = btn.classList.contains("btn-secondary") || btn.classList.contains("btn-success")
+          ? "spinner--on-surface"
+          : "spinner--on-primary";
 
-                `;
+        btn.innerHTML = `
+          <span class="spinner spinner--sm ${spinnerColorClass}" role="status" aria-hidden="true"></span>
+        `;
         btn.disabled = true;
       });
     }
@@ -288,12 +296,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   messageElements.forEach((el) => {
     const message = el.getAttribute("data-message");
-    let type = el.getAttribute("data-type");
-
-    if (type === "error") {
-      type = "info";
-    }
-
+    const type = (el.getAttribute("data-type") || "")
+      .split(/\s+/)
+      .find((tag) => ["success", "info", "warning", "error"].includes(tag));
     showToast(message, type);
   });
 });
@@ -500,7 +505,7 @@ document.addEventListener("click", async (e) => {
 
     showToast("Link copied to clipboard!");
   } catch (error) {
-    showToast("Unable to copy link. Please try again.");
+    showToast("Unable to copy link. Please try again.", "error");
     console.error("Clipboard error:", error);
   }
 });

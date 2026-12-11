@@ -1,0 +1,78 @@
+{% for notice in notifications %}
+<a class="notice cursor-pointer 
+    {% if not notice.is_read %}
+        notice--unread
+    {% endif %}" href="{% url 'read_notice' notice.pk %}"
+
+    {% if forloop.last and page_obj.has_next %}
+        hx-get="?page={{ page_obj.next_page_number }}"
+        hx-trigger="revealed"
+        hx-target="#notice-list"
+        hx-swap="beforeend"
+        hx-indicator="#noticeLoader"
+
+    {% endif %}
+>
+    <div class="notice__body">
+        {% if notice.notification_type == "follow" %}
+        <div class="notice__icon">
+            <i data-lucide="user-round-check" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "join_request" %}
+        <div class="notice__icon">
+            <i data-lucide="folder-plus" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "accepted" %}
+        <div class="notice__icon">
+            <i data-lucide="folder-check" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "team_removed" %}
+        <div class="notice__icon">
+            <i data-lucide="folder-minus" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "like" %}
+        <div class="notice__icon">
+            <i data-lucide="heart" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "comment" %}
+        <div class="notice__icon">
+            <i data-lucide="message-circle" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "reply" %}
+        <div class="notice__icon">
+            <i data-lucide="message-circle-reply" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "comment_like" %}
+        <div class="notice__icon">
+            <i data-lucide="message-circle-heart" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "new_task" %}
+        <div class="notice__icon">
+            <i data-lucide="clipboard-list" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "submission" %}
+        <div class="notice__icon">
+            <i data-lucide="clipboard-check" class="notice__glyph"></i>
+        </div>
+        {% elif notice.notification_type == "feedback" %}
+        <div class="notice__icon">
+            <i data-lucide="message-square-text" class="notice__glyph"></i>
+        </div>
+        {% else %}
+        <div class="notice__icon">
+            <i data-lucide="check-circle-2" class="notice__glyph"></i>
+        </div>
+        {% endif %}
+
+        <div>
+            <h4 class="notice__title">{{ notice.get_notification_type_display }}</h4>
+            <p class="notice__text">{{ notice.content }}</p>
+        </div>
+    </div>
+    <span class="notice__time">{{ notice.created_at_ago }}</span>
+</a>
+{% endfor %}
+
+<!-- Tells JS if there are more pages left -->
+<div class="pagination-status" data-has-next="{{ page_obj.has_next|yesno:'true,false' }}" hidden></div>
+

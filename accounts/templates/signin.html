@@ -77,9 +77,9 @@
         <form method="post" class="form" action="{% provider_login_url 'google' process='login' %}">
           {% csrf_token %}
         
-          <button type="submit" class="btn-secondary">
+          <button type="submit" class="btn-secondary btn-loading" data-text="">
             <i class="fa-brands fa-google"></i>
-            <span>Continue with Google</span>
+            Continue with Google
           </button>
         </form>
       </div>

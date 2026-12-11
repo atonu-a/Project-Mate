@@ -98,7 +98,7 @@ def create_project(request):
         payment_details = request.POST.get("payment_details")
         
         if compensation_type == "Paid" and not payment_details:
-            messages.error(request, "Please enter payment details!")
+            messages.warning(request, "Please enter payment details!")
             return render(request, "create-project.html")
             
         if compensation_type != "Paid":
@@ -181,7 +181,7 @@ def edit_project(request, slug):
         payment_details = request.POST.get("payment_details")
         
         if selected_comp == "Paid" and not payment_details:
-            messages.error(request, "Please enter payment details!")
+            messages.warning(request, "Please enter payment details!")
             return render(request, "edit-project.html")
             
         if selected_comp != "Paid":
@@ -298,7 +298,7 @@ def task_assign(request):
         desc = request.POST.get("desc", "").strip()
         deadline = parse_date(request.POST.get("deadline", ""))
         if not title or not deadline:
-            messages.error(request, "Project, member, title, and deadline are required.")
+            messages.warning(request, "Project, member, title, and deadline are required.")
             return redirect("task_view")
         deadline = timezone.make_aware(
             datetime.combine(deadline, time.min),
@@ -443,7 +443,7 @@ def task_submit(request, task_id):
     desc = request.POST.get("desc", "").strip()
 
     if not desc:
-        messages.error(request, "Please describe the work you completed.")
+        messages.warning(request, "Please describe the work you completed.")
         return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
 
     try:
@@ -451,7 +451,7 @@ def task_submit(request, task_id):
             request.POST.get("url", "").strip()
         )
     except forms.ValidationError:
-        messages.error(request, "Please enter a valid submission URL.")
+        messages.warning(request, "Please enter a valid submission URL.")
         return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
 
     submission, created = TaskSubmission.objects.get_or_create(
@@ -501,7 +501,7 @@ def create_feedback(request,submission_id):
     status = request.POST.get("status")
     print(status)
     if not msg:
-        messages.error(request, "Feedback cannot be empty.")
+        messages.warning(request, "Feedback cannot be empty.")
         return redirect("task_view")
     
     feedback, created = TaskFeedBack.objects.get_or_create(
