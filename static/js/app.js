@@ -261,13 +261,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (parentForm) {
       parentForm.addEventListener("submit", function (e) {
-        const btnTxt = btn.dataset.text || btn.textContent.trim() || "Loading";
         btn.dataset.originalHtml = btn.innerHTML;
 
-        btn.innerHTML = `
-                   <span class="spinner spinner--sm spinner--on-primary" role="status" aria-hidden="true"></span>
+        const spinnerColorClass = btn.classList.contains("btn-secondary") || btn.classList.contains("btn-success")
+          ? "spinner--on-surface"
+          : "spinner--on-primary";
 
-                `;
+        btn.innerHTML = `
+          <span class="spinner spinner--sm ${spinnerColorClass}" role="status" aria-hidden="true"></span>
+        `;
         btn.disabled = true;
       });
     }

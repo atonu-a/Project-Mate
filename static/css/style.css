@@ -2645,7 +2645,7 @@ textarea::placeholder {
   display: inline-block;
   width: 24px;
   height: 24px;
-  border: 2px solid var(--color-primary);
+  border: 2px solid ;
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -4535,6 +4535,9 @@ textarea::placeholder {
 }
 .spinner--on-primary {
   color: #fff;
+}
+.spinner--on-surface {
+  color: var(--color-text);
 }
 
 @keyframes spinner-spin {
