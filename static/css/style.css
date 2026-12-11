@@ -5611,8 +5611,9 @@ textarea::placeholder {
 
 
 /* 28. Comments Window */
-.post__comments {
-    display: none;
+.post__comments,
+.post-details__comments {
+
     flex-direction: column;
     gap: 16px;
     padding: 16px;
@@ -5620,6 +5621,9 @@ textarea::placeholder {
     background: var(--surface-40);
 }
 
+.post__comments{
+    display: none;
+}
 .post__comments.is-open {
     display: flex;
 }
@@ -5849,9 +5853,9 @@ textarea::placeholder {
   display: none;
 }
 
-.detail-card .comment-list {
-  max-height: 480px;
-}
+/* .detail-card .comment-list {
+  max-height: 300px;
+} */
 
 
 .comment__replies {
