@@ -70,10 +70,9 @@
             </form>
 
 
-            <a class="btn-secondary" onclick="showToast('Comming Soon')">
-              <i data-lucide="message-square" class="btn-icon"></i>
-              <span>Message</span>
-            </a>
+            <a class="public-profile__contact public-profile__contact--whatsapp"
+              href="https://wa.me/{{ public_profile.profile.whatsapp_no|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}" target="_blank"
+              rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>
             <button id="btn-down" class="btn-down">
               <i data-lucide="chevron-down" class="btn-icon"></i>
             </button>
@@ -85,11 +84,11 @@
         {% endif %}
 
         <div id="extra-items" class="public-profile__contacts hide">
-          {% comment %} {% if public_profile.profile.whatsapp_number %} {% endcomment %}
+          <!-- {% comment %} {% if public_profile.profile.whatsapp_number %} {% endcomment %}
           <a class="public-profile__contact public-profile__contact--whatsapp"
             href="https://wa.me/{{ public_profile.profile.whatsapp_no|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}"
             target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>
-          {% comment %} {% endif %} {% endcomment %}
+          {% comment %} {% endif %} {% endcomment %} -->
           {% if public_profile.profile.linkedin %}
           <a class="public-profile__contact public-profile__contact--linkedin"
             href="{{ public_profile.profile.linkedin }}" target="_blank" rel="noopener noreferrer"><i
