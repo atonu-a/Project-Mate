@@ -6,13 +6,22 @@ class TeamNestUser(HttpUser):
 
     # Each user waits 2-5 seconds between tasks
     wait_time = between(2, 5)
+    def on_start(self):
+        response = self.client.post(
+            "signin/",
+            data={
+                "username": "testuser",
+                "password": "testpassword",
+            },
+            allow_redirects=True,
+        )
 
     # Homepage
     @task(3)
     def homepage(self):
         self.client.get(
-            "/",
-            name="Homepage"
+            "/dashboard/",
+            name="Dashboard"
         )
 
     # Discover projects
