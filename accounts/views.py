@@ -11,7 +11,7 @@ from projects.models import Project, ProjectMember
 from interactions.models import JoinRequest
 from home.views import get_posts
 from interactions.models import Follow
-from django.db.models import Count, Q
+from django.db.models import Count, Q, F, Value, Case, When, ExpressionWrapper, FloatField, Max
 from django.core.paginator import Paginator
 from datetime import timedelta
 
@@ -425,19 +425,38 @@ def change_privacy(request):
 def dashboard(request):
     user = request.user
     profile = user.profile
+    request.profile = profile
     now = timezone.now()
     
     # Skill matches
-    my_ids = set(profile.skills.values_list("id", flat=True))
-    open_projects = (Project.objects.filter(status="Open").exclude(owner_name=user).prefetch_related("required_skills"))
-    scores = []
-    for p in open_projects:
-        req = {s.id for s in p.required_skills.all()}
-        
-        if req & my_ids:
-            scores.append(len(req & my_ids) / len(req))
-    skill_matches = len(scores)
-    top_match = round(max(scores)* 100) if scores else 0
+    skill_stats = (
+        Project.objects.filter(status="Open")
+        .exclude(owner_name=user)
+        .annotate(
+            required_count=Count("required_skills", distinct=True),
+            matched_count=Count(
+                "required_skills",
+                filter=Q(required_skills__profiles=profile),
+                distinct=True,
+            ),
+        )
+        .annotate(
+            match_ratio=Case(
+                When(required_count=0, then=Value(0.0)),
+                default=ExpressionWrapper(
+                    F("matched_count") * Value(1.0) / F("required_count"),
+                    output_field=FloatField(),
+                ),
+                output_field=FloatField(),
+            )
+        )
+        .aggregate(
+            skill_matches=Count("id", filter=Q(matched_count__gt=0)),
+            top_match=Max("match_ratio"),
+        )
+    )
+    skill_matches = skill_stats["skill_matches"]
+    top_match = round((skill_stats["top_match"] or 0) * 100)
      
     # +N this month
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -470,8 +489,15 @@ def dashboard(request):
     
     week_ago, two_weeks_ago = now - timedelta(days=7), now - timedelta(days=14)
     
-    views_this_week = views.filter(viewed_at__gte = week_ago).count()
-    views_last_week = views.filter(viewed_at__gte = two_weeks_ago,viewed_at__lt=week_ago).count()
+    view_stats = views.aggregate(
+        total=Count("id"),
+        this_week=Count("id", filter=Q(viewed_at__gte=week_ago)),
+        last_week=Count(
+            "id", filter=Q(viewed_at__gte=two_weeks_ago, viewed_at__lt=week_ago)
+        ),
+    )
+    views_this_week = view_stats["this_week"]
+    views_last_week = view_stats["last_week"]
     views_change = (round((views_this_week - views_last_week) / views_last_week * 100)
         if views_last_week else None)
     
@@ -479,7 +505,7 @@ def dashboard(request):
     context = {
         'total_projects' : total_projects,
         'top_projects' : top_projects,
-        "total_views" : views.count(),
+        "total_views" : view_stats["total"],
         "views_this_week" : views_this_week,
         "views_change": views_change,
         "new_this_month": new_this_month,
