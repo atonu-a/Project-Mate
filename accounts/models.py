@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 DEFAULT_PROFILE_PIC_URL = (
     "https://res.cloudinary.com/ddrochzoq/image/upload/default_mdzqdy.svg"
@@ -73,5 +74,12 @@ class ProfileView(models.Model):
         return f"{self.viewer} viewed {self.profile}'s profile"
     
     
+class ProfileReview(models.Model):
+    profile =  models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="reviews")
+    reviewer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="reviewed")
+    rating = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    review_msg = models.CharField(max_length=255, blank=True, null=True)
 
     
