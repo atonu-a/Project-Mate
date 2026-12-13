@@ -1,0 +1,120 @@
+<div class="reviews">
+
+    <!-- Rating summary -->
+    <div class="review-summary">
+        <div class="review-summary__score">
+            <span class="review-summary__value">4.6</span>
+            <div class="review-stars" aria-label="4.6 out of 5">
+                <i data-lucide="star" class="review-stars__icon is-on"></i>
+                <i data-lucide="star" class="review-stars__icon is-on"></i>
+                <i data-lucide="star" class="review-stars__icon is-on"></i>
+                <i data-lucide="star" class="review-stars__icon is-on"></i>
+                <i data-lucide="star" class="review-stars__icon"></i>
+            </div>
+            <span class="review-summary__count">18 reviews</span>
+        </div>
+
+        <ul class="review-summary__bars">
+            <li class="review-bar"><span>5</span><span class="review-bar__track"><span class="review-bar__fill"
+                        style="width: 67%"></span></span><span>12</span></li>
+            <li class="review-bar"><span>4</span><span class="review-bar__track"><span class="review-bar__fill"
+                        style="width: 22%"></span></span><span>4</span></li>
+            <li class="review-bar"><span>3</span><span class="review-bar__track"><span class="review-bar__fill"
+                        style="width: 6%"></span></span><span>1</span></li>
+            <li class="review-bar"><span>2</span><span class="review-bar__track"><span class="review-bar__fill"
+                        style="width: 6%"></span></span><span>1</span></li>
+            <li class="review-bar"><span>1</span><span class="review-bar__track"><span class="review-bar__fill"
+                        style="width: 0%"></span></span><span>0</span></li>
+        </ul>
+    </div>
+
+    <!-- Write a review -->
+    <form class="review-form" action="#" method="post">
+        <fieldset class="review-form__rating">
+            <legend class="review-form__label">Your rating</legend>
+            <div class="star-input">
+                <input type="radio" name="rating" id="rate5" value="5"><label for="rate5" aria-label="5 stars"><i
+                        data-lucide="star"></i></label>
+                <input type="radio" name="rating" id="rate4" value="4"><label for="rate4" aria-label="4 stars"><i
+                        data-lucide="star"></i></label>
+                <input type="radio" name="rating" id="rate3" value="3"><label for="rate3" aria-label="3 stars"><i
+                        data-lucide="star"></i></label>
+                <input type="radio" name="rating" id="rate2" value="2"><label for="rate2" aria-label="2 stars"><i
+                        data-lucide="star"></i></label>
+                <input type="radio" name="rating" id="rate1" value="1"><label for="rate1" aria-label="1 star"><i
+                        data-lucide="star"></i></label>
+            </div>
+        </fieldset>
+
+        <div class="form-field">
+            <label for="reviewText" class="form-label">Write a review</label>
+            <textarea id="reviewText" name="review" rows="3" class="form-input"
+                placeholder="Share your experience working with this person..."></textarea>
+        </div>
+
+        <div class="review-form__actions">
+            <button type="submit" class="btn-primary btn-sm">Post review</button>
+        </div>
+    </form>
+
+    <!-- Review list -->
+    <div class="review-list">
+
+        <article class="review-item">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+                alt="" class="review-item__avatar">
+            <div class="review-item__body">
+                <div class="review-item__head">
+                    <h4 class="review-item__name">Elena Rostova</h4>
+                    <span class="review-item__time">2 weeks ago</span>
+                </div>
+                <div class="review-stars" aria-label="5 out of 5">
+                    <i data-lucide="star" class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star" class="review-stars__icon is-on"></i>
+                </div>
+                <p class="review-item__text">Clear communication and delivered on time. Would work together again.</p>
+            </div>
+        </article>
+
+        <article class="review-item">
+            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80"
+                alt="" class="review-item__avatar">
+            <div class="review-item__body">
+                <div class="review-item__head">
+                    <h4 class="review-item__name">Sophia Sterling</h4>
+                    <span class="review-item__time">1 month ago</span>
+                </div>
+                <div class="review-stars" aria-label="4 out of 5">
+                    <i data-lucide="star" class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star" class="review-stars__icon"></i>
+                </div>
+                <p class="review-item__text">Solid backend work and good documentation. Some tasks took longer than
+                    planned.</p>
+            </div>
+        </article>
+
+        <article class="review-item">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80"
+                alt="" class="review-item__avatar">
+            <div class="review-item__body">
+                <div class="review-item__head">
+                    <h4 class="review-item__name">Marcus Chen</h4>
+                    <span class="review-item__time">2 months ago</span>
+                </div>
+                <div class="review-stars" aria-label="5 out of 5">
+                    <i data-lucide="star" class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star"
+                        class="review-stars__icon is-on"></i><i data-lucide="star" class="review-stars__icon is-on"></i>
+                </div>
+                <p class="review-item__text">Great teammate. Always reviewed pull requests quickly.</p>
+            </div>
+        </article>
+
+    </div>
+
+</div>

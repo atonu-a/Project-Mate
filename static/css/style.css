@@ -4999,6 +4999,273 @@ textarea::placeholder {
   font-size: 0.75rem;
 }
 
+.public-profile {
+  --profile-top: 76px; 
+}
+
+@media (min-width: 769px) {
+  .public-profile__layout {
+    align-items: start;
+  }
+
+
+  .public-profile__sidebar {
+    position: sticky;
+    top: calc(var(--profile-top) + 16px);
+    align-self: start;
+    max-height: calc(100dvh - var(--profile-top) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+
+  .public-profile__projects {
+    overflow: visible;
+  }
+}
+/* Profile reviews ---------------------------------------------------------- */
+.profile-tabs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+/* Summary */
+.review-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-80);
+  border-radius: 16px;
+}
+
+.review-summary__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.review-summary__value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.review-summary__count {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.review-summary__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.review-bar {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.review-bar__track {
+  height: 8px;
+  background: var(--color-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.review-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-warning);
+  border-radius: 999px;
+}
+
+/* Stars (display) */
+.review-stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.review-stars__icon {
+  width: 14px;
+  height: 14px;
+  color: var(--color-border);
+}
+
+.review-stars__icon.is-on {
+  color: var(--color-warning);
+  fill: var(--color-warning);
+}
+
+/* Form */
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-80);
+  border-radius: 16px;
+}
+
+.review-form__rating {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.review-form__label {
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.review-form__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 5-star input: শুধু CSS, DOM-এ উল্টো ক্রমে থাকে যাতে ~ সিলেক্টর কাজ করে */
+.star-input {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.star-input input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.star-input label {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.star-input label i,
+.star-input label svg {
+  width: 22px;
+  height: 22px;
+  fill: transparent;
+}
+
+.star-input label:hover {
+  transform: scale(1.08);
+}
+
+.star-input label:hover,
+.star-input label:hover ~ label,
+.star-input input:checked + label,
+.star-input input:checked ~ label {
+  color: var(--color-warning);
+}
+
+.star-input label:hover svg,
+.star-input label:hover ~ label svg,
+.star-input input:checked + label svg,
+.star-input input:checked ~ label svg {
+  fill: var(--color-warning);
+}
+
+.star-input input:focus-visible + label {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* List */
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-item {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-80);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.review-item__avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.review-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.review-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.review-item__name {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.review-item__time {
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+}
+
+.review-item__text {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .review-summary {
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: center;
+  }
+}
 .private-center {
   display: flex;
   flex-direction: column;

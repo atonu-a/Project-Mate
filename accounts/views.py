@@ -11,7 +11,7 @@ from projects.models import Project, ProjectMember
 from interactions.models import JoinRequest
 from home.views import get_posts
 from interactions.models import Follow
-from django.db.models import Count, Q, F, Value, Case, When, ExpressionWrapper, FloatField, Max
+from django.db.models import Count, Q, Prefetch, F, Value, Case, When, ExpressionWrapper, FloatField, Max
 from django.core.paginator import Paginator
 from datetime import timedelta
 
@@ -238,9 +238,16 @@ def signin(request):
 #     User  Profile
 # ======================
 def profile(request, username ):
-
     profile = get_object_or_404(
-        Profile.objects.select_related('user').annotate(
+        Profile.objects.select_related('user').prefetch_related(
+            Prefetch(
+                "reviews",
+                queryset=ProfileReview.objects.select_related(
+                    "reviewer",
+                    "reviewer__profile"
+                )
+            )
+        ).annotate(
             followers_count=Count('user__followers', distinct=True),
             following_count=Count('user__following', distinct=True)
         ), 
