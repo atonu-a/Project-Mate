@@ -102,6 +102,13 @@
       {% comment %} Projects {% endcomment %}
       <div class="public-profile__main">
         <section class="profile-card public-profile__section">
+          <nav class="search-tabs" aria-label="Profile sections">
+            <a href="{% url 'profile' request.user.username %}" class="search-tab {% if not show_reviews %}is-active{% endif %}">Projects <span class="search-tab__count">{{ project_count }}</span></a>
+            <a href="{% url 'profile_reviews' request.user.username %}" class="search-tab {% if show_reviews %}is-active{% endif %}">Reviews <span class="search-tab__count">{{ profile.reviews.count }}</span></a>
+          </nav>
+          {% if show_reviews %}
+            {% include 'profile-reviews.html' %}
+          {% else %}
           <div class="public-profile__section-heading">
             <div>
               <h2 class="profile-card__title">Projects</h2>
@@ -119,6 +126,7 @@
               <div class="feed-loader__spinner"></div>
               <p class="feed-loader__text">Loading more project opportunities...</p>
             </div>
+          {% endif %}
         </section>
       </div>
     </div>
