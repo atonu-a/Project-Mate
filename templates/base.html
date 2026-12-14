@@ -231,7 +231,7 @@
         </a>
 
         <a href="{% url 'saved' request.user.username %}" class="sidebar__link
-        {% if request.path == '/profile/saved/' %}
+        {% if request.path == '/'|add:request.user.username|add:'/profile/saved-projects/' %}
             is-active
           {% endif %} ">
           <i data-lucide="bookmark" class="sidebar__link-icon"></i>
