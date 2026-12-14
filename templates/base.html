@@ -230,8 +230,8 @@
           <span class="sidebar__count sidebar__count--alert"> {{ request_count }} </span>
         </a>
 
-        <a href="{% url 'saved' %}" class="sidebar__link
-        {% if request.path == '/profile/saved/' %}
+        <a href="{% url 'saved' request.user.username %}" class="sidebar__link
+        {% if request.path == '/'|add:request.user.username|add:'/profile/saved-projects/' %}
             is-active
           {% endif %} ">
           <i data-lucide="bookmark" class="sidebar__link-icon"></i>
@@ -327,7 +327,7 @@
         <i data-lucide="git-pull-request" class="mobile-menu__link-icon"></i>
         <span>Join Requests</span>
       </a>
-      <a href="{% url 'saved' %}" class="mobile-menu__link">
+      <a href="{% url 'saved' request.user.username %}" class="mobile-menu__link">
         <i data-lucide="bookmark" class="mobile-menu__link-icon"></i>
         <span>Saved Project</span>
       </a>
