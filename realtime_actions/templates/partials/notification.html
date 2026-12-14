@@ -58,6 +58,10 @@
         <div class="notice__icon">
             <i data-lucide="message-square-text" class="notice__glyph"></i>
         </div>
+        {% elif notice.notification_type == "profile_review" %}
+        <div class="notice__icon">
+            <i data-lucide="star" class="notice__glyph"></i>
+        </div>
         {% else %}
         <div class="notice__icon">
             <i data-lucide="check-circle-2" class="notice__glyph"></i>
