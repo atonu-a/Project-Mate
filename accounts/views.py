@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from .forms import RegistrationForm, GoogleSignupForm
@@ -8,10 +9,10 @@ from allauth.socialaccount.models import SocialLogin
 from django.views.decorators.cache import never_cache
 from .models import *
 from projects.models import Project, ProjectMember
-from interactions.models import JoinRequest
+from interactions.models import JoinRequest, Follow
+from realtime_actions.models import Notification
 from home.views import get_posts
-from interactions.models import Follow
-from django.db.models import Count, Q, Prefetch, F, Value, Case, When, ExpressionWrapper, FloatField, Max
+from django.db.models import Count, Q, Prefetch, F, Value, Case, When, ExpressionWrapper, FloatField, Max, Avg
 from django.core.paginator import Paginator
 from datetime import timedelta
 
@@ -237,7 +238,7 @@ def signin(request):
 # ======================
 #     User  Profile
 # ======================
-def profile(request, username ):
+def profile(request, username, show_reviews=False):
     profile = get_object_or_404(
         Profile.objects.select_related('user').prefetch_related(
             Prefetch(
@@ -289,6 +290,25 @@ def profile(request, username ):
                 ProfileView.objects.create(profile=user.profile, viewer=request.user)
 
     page_obj = Paginator(projects, 1).get_page(request.GET.get("page", 1))
+    
+    review_stats = ProfileReview.objects.filter(
+        profile=profile
+    ).aggregate(
+        average_rating=Avg("rating"),
+        total_reviews=Count("id")
+    )
+
+    star_distribution = (
+        ProfileReview.objects.filter(profile=profile)
+        .values("rating")
+        .annotate(total=Count("id"))
+        .order_by("-rating")
+    )
+    user_review = None
+    if request.user.is_authenticated and request.user != user:
+        user_review = ProfileReview.objects.filter(
+            profile=profile, reviewer=request.user
+        ).first()
         
     context = {
         "projects": page_obj,
@@ -298,6 +318,12 @@ def profile(request, username ):
         # "is_following": is_following,
         "followers_count" : followers_count,
         "following_count" : following_count,
+        "show_reviews": show_reviews,
+        "average_rating": review_stats["average_rating"] or 0,
+        "total_reviews": review_stats["total_reviews"],
+        "reviews": profile.reviews.all(),
+        "star_distribution": star_distribution,
+        "user_review": user_review,
     }
 
     if request.headers.get("HX-Request"):
@@ -313,6 +339,45 @@ def profile(request, username ):
 
     })
     return render(request, "public-profile.html", context)
+
+
+# ==================================
+#     Review an User  Profile
+# ==================================
+@login_required(login_url="signin")
+@require_POST
+def profile_review(request, username):
+    profile = get_object_or_404(Profile, user__username = username)
+    if request.user == profile.user:
+        messages.warning(request, "You cannot review your own profile.")
+        return redirect("profile", username)
+    
+    
+    rating = request.POST.get("rating")
+    msg = request.POST.get("review", "").strip()
+    
+    reviews, created = ProfileReview.objects.get_or_create(
+        rating = rating,
+        review_msg = msg,
+        reviewer = request.user,
+        profile= profile
+    )
+    if not created :
+        reviews.rating = rating
+        reviews.review_msg = msg
+        reviews.save(update_fields=["rating", "review_msg"])
+        
+    Notification.objects.create(
+            recipient=profile.user,
+            actor=request.user,
+            notification_type=Notification.NotificationType.PROFILE_REVIEW,
+            content=f"{request.user} has rated your profile. Check it out!",
+            target_url=f"/profile/{username}/reviews/",
+        )
+    messages.success(request, "Review has been sent to user.")
+    return redirect("profile", username)
+
+
 
 
 # ======================

@@ -18,6 +18,7 @@ class Notification(models.Model):
         NEW_TASK = "new_task", "Got a New Task"
         TASK_SUBMISSION = "submission", "Task Submission"
         FEEDBACK = "feedback", "Task Submission Feedback"
+        PROFILE_REVIEW = "profile_review", "Reviewed Your Profile"
         
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     

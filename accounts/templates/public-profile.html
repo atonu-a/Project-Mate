@@ -177,17 +177,17 @@
       <section class="profile-card public-profile__section">
         <div class="profile-tabs-wrap">
 
-          <div class="search-tabs">
-            <button type="button" class="search-tab is-active">
+          <nav class="search-tabs" aria-label="Profile sections">
+            <a href="{% url 'profile' public_profile.username %}" class="search-tab {% if not show_reviews %}is-active{% endif %}">
               Projects <span class="search-tab__count">{{ project_count }}</span>
-            </button>
-            <button type="button" class="search-tab">
-              Reviews <span class="search-tab__count">18</span>
-            </button>
-          </div>
+            </a>
+            <a href="{% url 'profile_reviews' public_profile.username %}" class="search-tab {% if show_reviews %}is-active{% endif %}">
+              Reviews <span class="search-tab__count">{{ public_profile.profile.reviews.count }}</span>
+            </a>
+          </nav>
 
           <!-- Projects -->
-          <div id="profileProjectPanel" class="search-panel is-active">
+          {% if not show_reviews %}<div id="profileProjectPanel" class="search-panel is-active">
             <div class="public-profile__projects" id="projects-list">
               {% include "posts.html" %}
             </div>
@@ -199,9 +199,9 @@
           </div>
 
           <!-- Reviews -->
-          <div id="profileReviewsPanel" class="search-panel">
+          {% else %}<div id="profileReviewsPanel" class="search-panel is-active">
             {% include 'profile-reviews.html' %}
-          </div>
+          </div>{% endif %}
         </div>
       </section>
     </div>

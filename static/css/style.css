@@ -3034,7 +3034,7 @@ textarea::placeholder {
 }
 
 .notice__icon {
-  --tone: var(--color-primary);
+  --tone: var(--color-text);
   width: 40px;
   height: 40px;
   flex-shrink: 0;
@@ -5147,7 +5147,6 @@ textarea::placeholder {
   justify-content: flex-end;
 }
 
-/* 5-star input: শুধু CSS, DOM-এ উল্টো ক্রমে থাকে যাতে ~ সিলেক্টর কাজ করে */
 .star-input {
   display: flex;
   flex-direction: row-reverse;
@@ -5262,10 +5261,11 @@ textarea::placeholder {
 
 @media (min-width: 640px) {
   .review-summary {
-    grid-template-columns: 180px minmax(0, 1fr);
+
     align-items: center;
   }
 }
+
 .private-center {
   display: flex;
   flex-direction: column;
