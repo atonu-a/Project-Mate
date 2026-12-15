@@ -2793,6 +2793,18 @@ textarea::placeholder {
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
+.form-row__flex {
+  display: flex;
+  
+  gap: 16px;
+}
+.form-row__flex .country_code {
+  width: 30%;
+}
+.form-row__flex .phone_num {
+  width: 100%;
+}
+
 
 .form-actions {
   display: flex;
