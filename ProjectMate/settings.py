@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'cloudinary_storage',
     'cloudinary',
     'django_quill',
+    "phonenumber_field",
 
     # Local apps
     'home',
