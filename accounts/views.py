@@ -15,7 +15,7 @@ from home.views import get_posts
 from django.db.models import Count, Q, Prefetch, F, Value, Case, When, ExpressionWrapper, FloatField, Max, Avg
 from django.core.paginator import Paginator
 from datetime import timedelta
-
+from phonenumber_field.phonenumber import to_python
 
 
 
@@ -141,9 +141,21 @@ def complete_profile(request):
     profile, created = Profile.objects.get_or_create(
         user = request.user
     )
+    
     if request.method == "POST":
+        country_code = request.POST.get("country_code")
+        phone_no = request.POST.get("whatsapp","")
+        full_number = f"{country_code}{phone_no}"
+        whatsapp = to_python(full_number)
+        
+        if not whatsapp or not whatsapp.is_valid():
+            messages.error(request, "Invalid Whatsapp number")
+            return redirect("complete_profile")
+        else:
+            profile.whatsapp = whatsapp
+            profile.save()
+        
         profile.headline = request.POST.get("headline", "")
-        profile.whatsapp = request.POST.get("whatsapp","")
         profile.linkedin = request.POST.get("linkedin","")
         profile.location = request.POST.get("location","")
         profile.url = request.POST.get("url","")
@@ -190,7 +202,7 @@ def complete_profile(request):
 
                 profile.skills.add(skill)
                 
-        messages.success(request, "Profile Edited Successfully.")
+        messages.success(request, "Profile Created Successfully.")
         return redirect("profile", request.user.username)
     
     context = {
