@@ -9,8 +9,13 @@ from django.db.models import Exists, OuterRef, Q, Count, Value, BooleanField, Pr
 from .utils import time_ago 
 from django.core.paginator import Paginator
 
+
+
 # Landing Page
 def landing_page(request):
+    if not request.session.get("allow_landing_page"):
+        return redirect("discover")    
+    request.session.pop("allow_landing_page", None)
     return render(request, "landing.html")
 
 
@@ -167,6 +172,7 @@ def discover(request):
 # Home Page
 def home(request):
     if not request.user.is_authenticated:
+        request.session["allow_landing_page"] = True
         return redirect("overview")
     else :
         return redirect("discover")
