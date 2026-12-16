@@ -16,7 +16,7 @@ from django.db.models import Count, Q, Prefetch, F, Value, Case, When, Expressio
 from django.core.paginator import Paginator
 from datetime import timedelta
 from phonenumber_field.phonenumber import to_python
-
+from .decorators import whatsapp_required
 
 
 # ======================
@@ -41,6 +41,7 @@ def signup(request):
                 request,
                 "Account created and logged in successfully!"
             )
+            request.session["allow_complete_profile"] = True
             return redirect("complete_profile")
 
     else:
@@ -118,6 +119,7 @@ def google_signup(request):
                     request,
                     "Account created successfully!"
                 )
+                request.session["allow_complete_profile"] = True
                 return redirect("complete_profile")
 
         else:
@@ -138,6 +140,12 @@ def google_signup(request):
 # ======================
 @login_required(login_url="signin")
 def complete_profile(request):
+    if not request.session.get("allow_complete_profile"):
+        # messages.warning(request, "To edit your profile click the pencil icon from your profile.")
+        print("COMPLETE PROFILE BLOCKED")
+        print(request.session.get("allow_complete_profile"))
+        return redirect("home")
+                               
     profile, created = Profile.objects.get_or_create(
         user = request.user
     )
@@ -203,6 +211,7 @@ def complete_profile(request):
                 profile.skills.add(skill)
                 
         messages.success(request, "Profile Created Successfully.")
+        request.session.pop("allow_complete_profile", None)
         return redirect("profile", request.user.username)
     
     context = {
@@ -250,6 +259,7 @@ def signin(request):
 # ======================
 #     User  Profile
 # ======================
+@whatsapp_required
 def profile(request, username, show_reviews=False):
     profile = get_object_or_404(
         Profile.objects.select_related('user').prefetch_related(
@@ -358,6 +368,7 @@ def profile(request, username, show_reviews=False):
 # ==================================
 @login_required(login_url="signin")
 @require_POST
+@whatsapp_required
 def profile_review(request, username):
     profile = get_object_or_404(Profile, user__username = username)
     if request.user == profile.user:
