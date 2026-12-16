@@ -8,7 +8,7 @@ from django.contrib.postgres.search import SearchQuery, SearchVector, SearchRank
 from django.db.models import Exists, OuterRef, Q, Count, Value, BooleanField, Prefetch
 from .utils import time_ago 
 from django.core.paginator import Paginator
-
+from django.contrib import messages
 
 
 # Landing Page
@@ -113,13 +113,16 @@ def get_posts(owner_name = None, following = None, recommended = None, limit = N
 
 # feed Page
 def discover(request):  
-
+    
     user  = request.user if request.user.is_authenticated else None
     recommended = bool(user)
     profile = None
     if user :
+        
         profile, _ = Profile.objects.get_or_create(user=user)
         request.profile = profile
+        if not user.profile.whatsapp:
+            messages.warning(request, "Please add a Whatsapp number to your profile to stay connected with your connections.")
 
     feed = request.GET.get("feed", "all")
     projects = None
@@ -175,6 +178,7 @@ def home(request):
         request.session["allow_landing_page"] = True
         return redirect("overview")
     else :
+        
         return redirect("discover")
 
 
@@ -287,7 +291,7 @@ def about(request):
     return render(request, "about.html")
 
 
-def messages(request):
+def chats_view(request):
     return render(request, "messages.html")
 
 
