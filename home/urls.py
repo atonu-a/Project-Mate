@@ -8,7 +8,7 @@ urlpatterns = [
     path('get-started/', views.landing_page, name="overview"),
     path('search/', views.search_results, name="search_results"),
     path('about/', views.about, name="about"),
-    path('messages/', views.messages, name="messages"),
+    path('messages/', views.chats_view, name="messages"),
     path('settings/', views.settings, name="settings")
     
     
