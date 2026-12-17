@@ -2855,6 +2855,148 @@ textarea::placeholder {
   }
 }
 
+/* Image upload field ------------------------------------------------------- */
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.upload [hidden] {
+  display: none !important;
+}
+
+.upload__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload__drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 20px;
+  overflow: hidden;
+  text-align: center;
+  background: var(--color-bg);
+  border: 1.5px dashed var(--color-border);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.upload__drop:hover,
+.upload__drop.is-dragover {
+  border-color: var(--color-primary);
+  background: var(--primary-10);
+}
+
+.upload__drop:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.upload.has-error .upload__drop {
+  border-color: var(--color-danger);
+}
+
+.upload__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+
+.upload__drop:has(.upload__preview:not([hidden])) {
+  min-height: 0;
+  padding: 0;
+  background: var(--color-bg);
+}
+
+
+
+.upload__icon {
+  width: 28px;
+  height: 28px;
+  color: var(--color-primary);
+}
+
+.upload__title {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.upload__hint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.upload__preview {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 18rem;
+  overflow: hidden;
+  text-align: center;
+  cursor: pointer;
+  background: linear-gradient(
+    to bottom right,
+    var(--color-elevated),
+    var(--color-surface)
+  );
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.upload__preview img {
+  /* display: block; */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  .upload__preview img {
+    object-fit: cover!important;
+  }
+}
+
+.upload__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.upload__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload__remove {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-danger);
+}
+
+.upload__remove:hover {
+  text-decoration: underline;
+}
+
 /* 13. My projects --------------------------------------------------------- */
 .page-header {
   display: flex;
