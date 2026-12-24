@@ -9,7 +9,7 @@ from django.db.models import Exists, OuterRef, Q, Count, Value, BooleanField, Pr
 from .utils import time_ago 
 from django.core.paginator import Paginator
 from django.contrib import messages
-
+from django.contrib.auth.decorators import login_required
 
 # Landing Page
 def landing_page(request):
@@ -294,7 +294,7 @@ def about(request):
 def chats_view(request):
     return render(request, "messages.html")
 
-
+@login_required(login_url='signin')
 def settings(request):
     return render(request, 'settings.html', {
         "list": ["Public", "Private"],
