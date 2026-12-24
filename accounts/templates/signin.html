@@ -61,13 +61,13 @@
             </div>
           </div>
 
-          {% comment %} <div class="form-check-row">
+          <div class="form-check-row">
             <label class="form-check">
               <input type="checkbox" class="form-check__input" />
               <span>Remember me</span>
             </label>
-            <a href="#" onclick="showToast('Password reset link sent!', 'info'); return false;" class="auth-forgot">Forgot password?</a>
-          </div> {% endcomment %}
+            <a href="{% url 'password_reset' %}"  class="auth-forgot">Forgot password?</a>
+          </div>
 
           <button type="submit" class="btn-primary btn-loading" data-text="Signning In...">Sign In</button>
         </form>

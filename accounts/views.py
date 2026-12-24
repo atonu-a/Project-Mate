@@ -35,7 +35,7 @@ def signup(request):
             user.email = user_form.cleaned_data.get("email")
             user.save()
 
-            login(request, user)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
 
             messages.success(
                 request,
@@ -399,8 +399,6 @@ def profile_review(request, username):
         )
     messages.success(request, "Review has been sent to user.")
     return redirect("profile", username)
-
-
 
 
 # ======================
