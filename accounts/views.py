@@ -401,7 +401,18 @@ def profile_review(request, username):
     return redirect("profile", username)
 
 
+# ===========================
+#     Verify Owner
+# ===========================
+def verify_owner(request):
+    return render(request, 'password-reset-form.html')
 
+
+# ==================================
+#     Changing Passoword
+# ==================================
+def change_password(request):
+    return render(request, 'change-password.html')
 
 # ======================
 #    Profile Edit

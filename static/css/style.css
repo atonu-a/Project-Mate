@@ -4485,6 +4485,38 @@ textarea::placeholder {
   }
 }
 
+.reset-done__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 8px;
+  background: var(--primary-10);
+  border-radius: 16px;
+}
+
+.reset-done__icon-glyph {
+  width: 26px;
+  height: 26px;
+  color: var(--color-primary);
+}
+
+.reset-done__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  list-style: decimal;
+}
+
+.reset-done__note {
+  text-align: center;
+}
+
 /* 22. Onboarding / edit profile -------------------------------------------- */
 .onboarding-main {
   flex: 1;
