@@ -35,7 +35,7 @@ def signup(request):
             user.email = user_form.cleaned_data.get("email")
             user.save()
 
-            login(request, user)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
 
             messages.success(
                 request,
@@ -400,19 +400,6 @@ def profile_review(request, username):
     messages.success(request, "Review has been sent to user.")
     return redirect("profile", username)
 
-
-# ===========================
-#     Verify Owner
-# ===========================
-def verify_owner(request):
-    return render(request, 'password-reset-form.html')
-
-
-# ==================================
-#     Changing Passoword
-# ==================================
-def change_password(request):
-    return render(request, 'change-password.html')
 
 # ======================
 #    Profile Edit
