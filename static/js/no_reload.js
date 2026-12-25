@@ -251,7 +251,7 @@ document.addEventListener("submit", async (e) => {
 
       const oldComment = form.closest(".comment");
       if (!oldComment) {
-        console.log("Old comment not found");
+        console.error("Old comment not found");
         return;
       }
 

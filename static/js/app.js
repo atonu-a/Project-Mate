@@ -383,7 +383,7 @@ try {
     });
   });
 } catch (error) {
-  console.log("not clicked");
+  console.error(error)
 }
 
 // Profile buttons show-hide system (whatsapp ,linkedin etc)
@@ -568,7 +568,6 @@ try {
 // Comments editing system
 
 function startEditComment(btn) {
-  console.log("function called");
   const comment = btn.closest(".comment");
   const bubble = comment.querySelector(
     ":scope > .comment__body > .comment__bubble",
