@@ -13,6 +13,7 @@ import os
 import dj_database_url  
 from pathlib import Path
 from dotenv import load_dotenv
+from urllib.parse import urlsplit
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -230,6 +231,10 @@ EMAIL_BACKEND = os.environ.get(
 SOCIALACCOUNT_ADAPTER = 'accounts.adapters.TeamNestSocialAccountAdapter'
 
 SITE_ID = 1
+_SITE_DOMAIN = os.environ.get("SITE_DOMAIN", "teamnest-platform.vercel.app").strip()
+if "://" in _SITE_DOMAIN:
+    _SITE_DOMAIN = urlsplit(_SITE_DOMAIN).hostname or ""
+SITE_DOMAIN = _SITE_DOMAIN.split("/", 1)[0].lower().rstrip(".")
 
 SOCIALACCOUNT_AUTO_SIGNUP = False
 
