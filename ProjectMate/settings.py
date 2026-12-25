@@ -207,7 +207,7 @@ WHITENOISE_MANIFEST_STRICT = False
 # STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 # DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
-
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 
 

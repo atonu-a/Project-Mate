@@ -62,7 +62,6 @@ function openRemoveModal(slug) {
 // Teammate remove modal close
 function closeRemoveModal(slug) {
   const modal = document.getElementById(`remove-modal-${slug}`);
-  console.log(modal);
   if (!modal) return;
   modal.hidden = true;
 }
@@ -71,7 +70,7 @@ function closeRemoveModal(slug) {
 // Profile pic preview modal open
 function openPreviewModal(username) {
   const modal = document.getElementById(`image-preview-${username}`);
-  console.log(modal)
+
   if (!modal) return;
   modal.hidden = false;
 }

@@ -141,9 +141,7 @@ def google_signup(request):
 @login_required(login_url="signin")
 def complete_profile(request):
     if not request.session.get("allow_complete_profile"):
-        # messages.warning(request, "To edit your profile click the pencil icon from your profile.")
-        print("COMPLETE PROFILE BLOCKED")
-        print(request.session.get("allow_complete_profile"))
+        messages.warning(request, "To edit your profile click the pencil icon from your profile.")
         return redirect("home")
                                
     profile, created = Profile.objects.get_or_create(
@@ -239,9 +237,15 @@ def signin(request):
     redirect_url = request.META.get('HTTP_REFERER', '/')
     if request.method == "POST":
         user_form = AuthenticationForm(request, data=request.POST)
+        remember_me = request.POST.get('remember_me')
         if user_form.is_valid():
             user = user_form.get_user()
             login(request, user)
+            if remember_me:
+                request.session.set_expiry(25920000)
+            else:
+                request.session.set_expiry(0)
+            
             messages.success(request, "Logged in successfully!")
             return redirect('dashboard')
         else:
