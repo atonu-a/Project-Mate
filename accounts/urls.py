@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path
 from accounts import views
+from accounts.forms import PasswordResetForm
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
@@ -21,6 +22,7 @@ urlpatterns = [
         email_template_name='password_reset_email.txt',
         html_email_template_name='password_reset_email.html',
         subject_template_name='password_reset_subject.txt',
+        form_class=PasswordResetForm,
     ), name='password_reset'),
     path('password-reset-done/', auth_views.PasswordResetDoneView.as_view(template_name='password_reset_done.html'), name='password_reset_done'),
     path('password-reset-confirm/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
