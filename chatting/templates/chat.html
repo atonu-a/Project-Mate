@@ -16,7 +16,7 @@
                             alt="Elena" class="chat__item-avatar">
                         <div class="chat__item-body">
                             <div class="chat__item-top">
-                                <h4 class="chat__item-name">Elena Rostova</h4>
+                                <h4 class="chat__item-name">{{ chat_group.group_name }}</h4>
                                 <span class="chat__item-time">10m ago</span>
                             </div>
                             <p class="chat__item-preview">Let us sync on the vector embedding pipeline tomorrow.</p>
@@ -49,30 +49,27 @@
                             <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
                                 alt="Elena" class="chat__peer-avatar">
                             <div>
-                                <h3 class="chat__peer-name">Elena Rostova</h3>
-                                <p class="chat__peer-status"><span class="chat__peer-dot"></span>Active on NeuralSync</p>
+                                <h3 class="chat__peer-name">{{ chat_group.group}}</h3>
+                                <p class="chat__peer-status"><span class="chat__peer-dot"></span>Active on {{ chat_group.project.title }}</p>
                             </div>
                         </div>
                     </div>
                 </div>
     
-                <div class="chat__messages">
-                    <div class="message">
-                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
-                            alt="Elena" class="message__avatar">
-                        <div class="message__bubble">Hey Alex! Excited to have you review our vector embedding pipeline
-                            architecture.</div>
-                    </div>
-                    <div class="message message--own">
-                        <div class="message__bubble">Happy to help! I just cloned the repository and ran the test suite.
-                            Everything compiled smoothly.</div>
-                    </div>
+                <div class="chat__messages" id="chat_messages">
+                {% for msg in chat_messages %}
+                
+                    {% include "partials/chat_messages.html" %}
+                {% endfor %}
                 </div>
     
                 <div class="chat__composer">
-                    <form onsubmit="event.preventDefault(); showToast('Message sent');" class="chat__form">
-                        <input required type="text" placeholder="Type a message to your teammate..." class="chat__input"
-                            aria-label="Message">
+                    <form class="chat__form" 
+                    hx-post="{% url 'chats' %}"
+                    hx-target="#chat_messages"
+                    hx-swap="beforeend">
+                        {% csrf_token %}
+                        {{ form.body }}
                         <button type="submit" id="send-msg" class="mobile-menu__link-icon"><i data-lucide="send-horizontal" class=""></i></button>
                     </form>
                 </div>

@@ -291,9 +291,6 @@ def about(request):
     return render(request, "about.html")
 
 
-def chats_view(request):
-    return render(request, "messages.html")
-
 @login_required(login_url='signin')
 def settings(request):
     return render(request, 'settings.html', {
