@@ -1,0 +1,11 @@
+{% if msg.author == request.user %}
+<div class="message message--own">
+    <div class="message__bubble">{{ msg.body }}</div>
+</div>
+{% else %}
+<div class="message">
+    <img onclick="window.location.href='{% url 'profile' msg.author %}'" src="{{ msg.author.profile.profile_pic_url }}"
+        alt="{{ msg.author.username }}" class="post__avatar cursor-pointer">
+    <div class="message__bubble">{{ msg.body }}</div>
+</div>
+{% endif %}

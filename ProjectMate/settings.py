@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'accounts',
     'projects',
     'interactions',
+    'chatting',
     'realtime_actions.apps.RealtimeActionsConfig',
 ]
 
