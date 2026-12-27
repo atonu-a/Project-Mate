@@ -336,6 +336,7 @@ function openConversation(item) {
   }
 
   chat.classList.add("is-chat-open");
+  requestAnimationFrame(scrollChatToBottom);
 }
 // Message sending
 // try {

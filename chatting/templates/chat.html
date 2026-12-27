@@ -64,15 +64,18 @@
                 </div>
     
                 <div class="chat__composer">
-                    <form class="chat__form" 
-                    hx-post="{% url 'chats' %}"
-                    hx-target="#chat_messages"
-                    hx-swap="beforeend">
-                        {% csrf_token %}
-                        {{ form.body }}
-                        <button type="submit" id="send-msg" class="mobile-menu__link-icon"><i data-lucide="send-horizontal" class=""></i></button>
-                    </form>
-                </div>
+  <form class="chat__form" autocomplete="off"
+        hx-post="{% url 'chats' %}"
+        hx-target="#chat_messages"
+        hx-swap="beforeend"
+        hx-on::after-request="if (event.detail.successful) { this.reset(); this.querySelector('input, textarea').focus(); }">
+    {% csrf_token %}
+    {{ form.body }}
+    <button type="submit" id="send-msg" class="chat__send">
+      <i data-lucide="send-horizontal"></i>
+    </button>
+  </form>
+</div>
             </section>
     
         </div>
