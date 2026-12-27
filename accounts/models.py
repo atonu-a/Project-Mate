@@ -33,7 +33,7 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     headline = models.CharField(max_length=255, blank=True)
     fields = models.ManyToManyField(Field, related_name="profiles", blank=True)
-    skills = models.ManyToManyField(Skill, related_name="profiles", blank=True, null=True)
+    skills = models.ManyToManyField(Skill, related_name="profiles", blank=True)
     location = models.CharField(max_length=100, blank=True, null=True, default="Remote")
     institute = models.CharField(max_length=100, blank=True, null=True, default="Independent")
     url = models.URLField(blank=True, null=True)

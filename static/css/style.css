@@ -6947,6 +6947,15 @@ textarea::placeholder {
   background: var(--bubble-own, var(--color-primary));
   border-radius: 14px 14px 4px 14px;
 }
+.bubble-preview__other {
+  max-width: 80%;
+  padding: 8px 14px;
+  font-size: 0.75rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-radius: 14px 14px 4px 14px;
+  justify-content: flex-start;
+}
 
 /* Delete modal */
 .modal-backdrop {
