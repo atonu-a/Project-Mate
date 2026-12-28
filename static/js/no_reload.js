@@ -340,3 +340,35 @@ function toggleReplies(btn) {
     : "Hide replies";
 }
 
+
+
+/* -------------Messaging System----------------*/ 
+function scrollChatToBottom() {
+  const box = document.getElementById('chat_messages');
+  if (!box) return;
+  box.scrollTop = box.scrollHeight;
+}
+
+function scrollChatOnLoad() {
+  const box = document.getElementById('chat_messages');
+  if (!box) return;
+
+  scrollChatToBottom();
+
+  box.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) {
+      img.addEventListener('load', scrollChatToBottom, { once: true });
+    }
+  });
+
+
+document.addEventListener('DOMContentLoaded', scrollChatOnLoad);
+window.addEventListener('load', scrollChatOnLoad);
+}
+/* ---------- HTMX chat ---------- */
+document.body.addEventListener('htmx:afterSettle', (e) => {
+  if (e.detail.target && e.detail.target.id === 'chat_messages') {
+    scrollChatToBottom();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+});
