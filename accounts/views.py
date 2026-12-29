@@ -15,8 +15,8 @@ from home.views import get_posts
 from django.db.models import Count, Q, Prefetch, F, Value, Case, When, ExpressionWrapper, FloatField, Max, Avg
 from django.core.paginator import Paginator
 from datetime import timedelta
-
-
+from phonenumber_field.phonenumber import to_python
+from .decorators import whatsapp_required
 
 
 # ======================
@@ -35,12 +35,13 @@ def signup(request):
             user.email = user_form.cleaned_data.get("email")
             user.save()
 
-            login(request, user)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
 
             messages.success(
                 request,
                 "Account created and logged in successfully!"
             )
+            request.session["allow_complete_profile"] = True
             return redirect("complete_profile")
 
     else:
@@ -118,6 +119,7 @@ def google_signup(request):
                     request,
                     "Account created successfully!"
                 )
+                request.session["allow_complete_profile"] = True
                 return redirect("complete_profile")
 
         else:
@@ -138,12 +140,28 @@ def google_signup(request):
 # ======================
 @login_required(login_url="signin")
 def complete_profile(request):
+    if not request.session.get("allow_complete_profile"):
+        messages.warning(request, "To edit your profile click the pencil icon from your profile.")
+        return redirect("home")
+                               
     profile, created = Profile.objects.get_or_create(
         user = request.user
     )
+    
     if request.method == "POST":
+        country_code = request.POST.get("country_code")
+        phone_no = request.POST.get("whatsapp","")
+        full_number = f"{country_code}{phone_no}"
+        whatsapp = to_python(full_number)
+        
+        if not whatsapp or not whatsapp.is_valid():
+            messages.error(request, "Invalid Whatsapp number")
+            return redirect("complete_profile")
+        else:
+            profile.whatsapp = whatsapp
+            profile.save()
+        
         profile.headline = request.POST.get("headline", "")
-        profile.whatsapp = request.POST.get("whatsapp","")
         profile.linkedin = request.POST.get("linkedin","")
         profile.location = request.POST.get("location","")
         profile.url = request.POST.get("url","")
@@ -190,7 +208,8 @@ def complete_profile(request):
 
                 profile.skills.add(skill)
                 
-        messages.success(request, "Profile Edited Successfully.")
+        messages.success(request, "Profile Created Successfully.")
+        request.session.pop("allow_complete_profile", None)
         return redirect("profile", request.user.username)
     
     context = {
@@ -218,9 +237,15 @@ def signin(request):
     redirect_url = request.META.get('HTTP_REFERER', '/')
     if request.method == "POST":
         user_form = AuthenticationForm(request, data=request.POST)
+        remember_me = request.POST.get('remember_me')
         if user_form.is_valid():
             user = user_form.get_user()
             login(request, user)
+            if remember_me:
+                request.session.set_expiry(25920000)
+            else:
+                request.session.set_expiry(0)
+            
             messages.success(request, "Logged in successfully!")
             return redirect('dashboard')
         else:
@@ -238,6 +263,7 @@ def signin(request):
 # ======================
 #     User  Profile
 # ======================
+@whatsapp_required
 def profile(request, username, show_reviews=False):
     profile = get_object_or_404(
         Profile.objects.select_related('user').prefetch_related(
@@ -346,6 +372,7 @@ def profile(request, username, show_reviews=False):
 # ==================================
 @login_required(login_url="signin")
 @require_POST
+@whatsapp_required
 def profile_review(request, username):
     profile = get_object_or_404(Profile, user__username = username)
     if request.user == profile.user:
@@ -378,8 +405,6 @@ def profile_review(request, username):
     return redirect("profile", username)
 
 
-
-
 # ======================
 #    Profile Edit
 # ======================
@@ -390,6 +415,18 @@ def edit_profile(request):
     selected_fields = list(
         profile.fields.values_list("name", flat=True)
     )
+    whatsapp = str(profile.whatsapp or "")
+
+    country_code = "+880"
+    phone_number = whatsapp
+
+    if whatsapp.startswith("+880"):
+        country_code = "+880"
+        phone_number = whatsapp[4:]
+
+    elif whatsapp.startswith("+91"):
+        country_code = "+91"
+        phone_number = whatsapp[3:]
 
     if request.method == "POST":
 
@@ -400,10 +437,21 @@ def edit_profile(request):
         request.user.first_name = name_parts[0] if name_parts else ""
         request.user.last_name = name_parts[1] if len(name_parts) > 1 else ""
         request.user.save()
+        
+        country_code = request.POST.get("country_code")
+        phone_number = request.POST.get("whatsapp", "")
+
+        full_number = f"{country_code}{phone_number}"
+        whatsapp = to_python(full_number)
+
+        if not whatsapp or not whatsapp.is_valid():
+            messages.error(request, "Invalid WhatsApp number.")
+            return redirect("edit_profile")
+
+        profile.whatsapp = whatsapp
 
         # Profile information
         profile.headline = request.POST.get("headline", "")
-        profile.whatsapp = request.POST.get("whatsapp", "")
         profile.linkedin = request.POST.get("linkedin", "")
         profile.location = request.POST.get("location", "")
         profile.url = request.POST.get("url", "")
@@ -460,6 +508,8 @@ def edit_profile(request):
     return render(request, "edit-profile.html", {
         "profile": profile,
         "selected_fields": selected_fields,
+        "country_code": country_code or "+880",
+        "phone_number": phone_number,
     })       
     
 

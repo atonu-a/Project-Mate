@@ -14,6 +14,7 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from accounts.decorators import whatsapp_required
 
 # ===========================
 #   Join Request Sending
@@ -235,6 +236,7 @@ def leave_project(request, slug):
 #   Following an User
 # ===========================
 @login_required(login_url="signin")
+@whatsapp_required
 def toggle_follow(request, username):
     redirect_url = request.META.get('HTTP_REFERER', '/')
     if request.method=='POST':

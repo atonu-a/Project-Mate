@@ -26,40 +26,45 @@
                     <img id="editAvatarPreview" src="{{ profile.profile_pic_url }}" alt="Profile photo preview"
                         class="avatar-upload__preview"
                         style="object-fit: cover; object-position: {{ profile.avatar_position|default:'50% 50%' }}; cursor: grab;">
-            
+
                     <label for="editAvatarInput" class="avatar-upload__edit" aria-label="Change profile photo">
                         <i data-lucide="camera" class="avatar-upload__edit-icon"></i>
                     </label>
-            
-                    <input id="editAvatarInput" type="file" accept="image/*" onchange="previewAvatar(this, 'editAvatarPreview')"
-                        class="avatar-upload__input" name="profile_pic">
-            
+
+                    <input id="editAvatarInput" type="file" accept="image/*"
+                        onchange="previewAvatar(this, 'editAvatarPreview')" class="avatar-upload__input"
+                        name="profile_pic">
+
                     <!-- Hidden Input to save alignment -->
                     <input type="hidden" id="editAvatarPosition" name="avatar_position"
                         value="{{ profile.avatar_position|default:'50% 50%' }}">
                 </div>
 
             </div>
-            
+
             <!-- Cover Photo -->
             <div class="avatar-upload cover-upload">
                 <div class="avatar-upload__frame public-profile__hero-cover_img">
                     {% if profile.cover_pic %}
-                    
-                    
+
+
                     <img id="editCoverPreview" src="{{profile.cover_pic.url }}" alt="Cover photo preview"
                         class="public-profile__hero-cover_img cover-upload__preview"
                         style="object-fit: cover; object-position: {{ profile.cover_position|default:'50% 50%' }}; cursor: grab;">
                     {% else %}
-                    <div id="editCoverPreview" class="public-profile__hero-cover public-profile__hero-cover_img cover-upload__preview" style="object-fit: cover; object-position: {{ profile.cover_position|default:'50% 50%' }}; cursor: grab;"></div>
+                    <div id="editCoverPreview"
+                        class="public-profile__hero-cover public-profile__hero-cover_img cover-upload__preview"
+                        style="object-fit: cover; object-position: {{ profile.cover_position|default:'50% 50%' }}; cursor: grab;">
+                    </div>
                     {% endif %}
                     <label for="editCoverInput" class="avatar-upload__edit" aria-label="Change cover photo">
                         <i data-lucide="camera" class="avatar-upload__edit-icon"></i>
                     </label>
-            
-                    <input id="editCoverInput" type="file" accept="image/*" onchange="previewAvatar(this, 'editCoverPreview')"
-                        class="avatar-upload__input" name="cover_pic">
-            
+
+                    <input id="editCoverInput" type="file" accept="image/*"
+                        onchange="previewAvatar(this, 'editCoverPreview')" class="avatar-upload__input"
+                        name="cover_pic">
+
                     <!-- Hidden Input to save alignment -->
                     <input type="hidden" id="editCoverPosition" name="cover_position"
                         value="{{ profile.cover_position|default:'50% 50%' }}">
@@ -75,6 +80,26 @@
 
                 <input id="editName" type="text" required class="form-input" name="full_name"
                     value="{{ request.user.first_name }} {{ request.user.last_name }}">
+
+            </div>
+            <div class="form-field">
+
+                <label for="editLink" class="form-label">
+                    Whatsapp NO<span class="text-danger">*</span>
+                </label>
+                <div class="form-row__flex">
+                    <select class="form-input country_code" name="country_code" required>
+                        <option value="+880" {% if country_code == "+880" %}selected{% endif %}>
+                            BD +880
+                        </option>
+                    
+                        <option value="+91" {% if country_code == "+91" %}selected{% endif %}>
+                            IND +91
+                        </option>
+                    </select>
+                    <input id="" type="tel" name="whatsapp" value="{{ phone_number }}" placeholder="18XXXXXXX" class="form-input phone_num"
+                        required>
+                </div>
 
             </div>
 
@@ -96,7 +121,7 @@
             </div>
 
 
-            <!-- Fields -->
+            <!-- Fields
             <div class="form-section">
 
                 <span class="form-section__title">
@@ -167,7 +192,7 @@
 
                 <input type="hidden" name="fields" id="selectedFields">
 
-            </div>
+            </div> -->
 
 
             <!-- Skills -->
@@ -241,33 +266,22 @@
                 </div>
 
             </div>
-            <!-- Whatsapp and Linkedin -->
-            <div class="form-row">
-
-                <div class="form-field">
-
-                    <label for="editLink" class="form-label">
-                        Whatsapp NO<span class="text-danger">*</span>
-                    </label>
-
-                    <input id="editLink" type="text" name="whatsapp" value="{{ profile.whatsapp}}"
-                        placeholder="+880........" class="form-input" required>
-
-                </div>
+            <!-- Linkedin -->
 
 
-                <div class="form-field">
 
-                    <label for="editLink" class="form-label">
-                        Linkedin URL
-                    </label>
+            <div class="form-field">
 
-                    <input id="editLink" type="url" name="linkedin" value="{{profile.linkedin}}"
-                        placeholder="https://..." class="form-input">
+                <label for="editLink" class="form-label">
+                    Linkedin URL
+                </label>
 
-                </div>
+                <input id="editLink" type="url" name="linkedin" value="{{profile.linkedin|default:''}}" placeholder="https://..."
+                    class="form-input">
 
             </div>
+
+
 
 
             <!-- Bio -->
@@ -278,7 +292,7 @@
                 </label>
 
                 <textarea id="editBio" name="bio" rows="4" class="form-input"
-                    placeholder="Tell teammates what you're looking for and what you can offer, in plain language.">{{ profile.bio }}</textarea>
+                    placeholder="Tell teammates what you're looking for and what you can offer, in plain language.">{{ profile.bio|default:'' }}</textarea>
 
             </div>
 

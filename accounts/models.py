@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 from django.core.validators import MinValueValidator, MaxValueValidator
+from phonenumber_field.modelfields import PhoneNumberField
 
 DEFAULT_PROFILE_PIC_URL = (
     "https://res.cloudinary.com/ddrochzoq/image/upload/default_mdzqdy.svg"
@@ -32,13 +33,13 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     headline = models.CharField(max_length=255, blank=True)
     fields = models.ManyToManyField(Field, related_name="profiles", blank=True)
-    skills = models.ManyToManyField(Skill, related_name="profiles", blank=True, null=True)
+    skills = models.ManyToManyField(Skill, related_name="profiles", blank=True)
     location = models.CharField(max_length=100, blank=True, null=True, default="Remote")
     institute = models.CharField(max_length=100, blank=True, null=True, default="Independent")
     url = models.URLField(blank=True, null=True)
     bio = models.CharField(blank=True, null=True, max_length=150)
     github = models.URLField(blank=True, null=True)
-    whatsapp = models.CharField()
+    whatsapp = PhoneNumberField()
     linkedin = models.URLField(blank=True, null=True)
     
     privacy = models.CharField(choices=PRIVACY, max_length=10, default="Public") 
