@@ -145,7 +145,9 @@ document.addEventListener("submit", async (e) => {
         return;
       }
 
-      const list = form.nextElementSibling;
+      // The comment list can appear before the composer (posts and detail views).
+      const list = form.closest(".post__comments, #comments")
+        ?.querySelector(".comment-list");
 
       if (!list) {
         return;
@@ -249,7 +251,7 @@ document.addEventListener("submit", async (e) => {
 
       const oldComment = form.closest(".comment");
       if (!oldComment) {
-        console.log("Old comment not found");
+        console.error("Old comment not found");
         return;
       }
 
@@ -338,3 +340,35 @@ function toggleReplies(btn) {
     : "Hide replies";
 }
 
+
+
+/* -------------Messaging System----------------*/ 
+function scrollChatToBottom() {
+  const box = document.getElementById('chat_messages');
+  if (!box) return;
+  box.scrollTop = box.scrollHeight;
+}
+
+function scrollChatOnLoad() {
+  const box = document.getElementById('chat_messages');
+  if (!box) return;
+
+  scrollChatToBottom();
+
+  box.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) {
+      img.addEventListener('load', scrollChatToBottom, { once: true });
+    }
+  });
+
+
+document.addEventListener('DOMContentLoaded', scrollChatOnLoad);
+window.addEventListener('load', scrollChatOnLoad);
+}
+/* ---------- HTMX chat ---------- */
+document.body.addEventListener('htmx:afterSettle', (e) => {
+  if (e.detail.target && e.detail.target.id === 'chat_messages') {
+    scrollChatToBottom();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+});

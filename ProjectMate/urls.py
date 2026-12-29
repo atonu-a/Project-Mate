@@ -31,6 +31,8 @@ urlpatterns = [
     path('', include('accounts.urls')),
     path('', include('interactions.urls')),
     path('', include('projects.urls')),
+    path('messages/', include('chatting.urls'),),
+    
     
     
 ]
@@ -45,3 +47,9 @@ if settings.DEBUG:
     urlpatterns = [
         path('__debug__/', include(debug_toolbar.urls)),
     ] + urlpatterns
+    
+    
+handler400 = "home.errors.handler400"
+handler403 = "home.errors.handler403"
+handler404 = "home.errors.handler404"
+handler500 = "home.errors.handler500"
