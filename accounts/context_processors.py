@@ -4,7 +4,6 @@ from realtime_actions.models import Notification
 from projects.models import Project
 from django.db.models import Q
 from django.contrib.auth.models import User
-from interactions.models import Follow
 
 def profile_context(request):
 
@@ -12,13 +11,16 @@ def profile_context(request):
     user = request.user if request.user.is_authenticated else None
     unread_notification_count = 0
     profile = None
-    suggested_users = User.objects.exclude(username = user).select_related("profile").prefetch_related("profile__skills")[:3]
+    suggested_users = User.objects.exclude(username = user).select_related("profile")[:3]
     
     if user:
         profile = getattr(request, "profile", None
         )
-        following_users = Follow.objects.filter(follower = user).values_list("following_id", flat=True)
-        suggested_users = User.objects.exclude(id__in = following_users).exclude(username = user).select_related("profile").prefetch_related("profile__skills")[:3]
+        suggested_users = (
+            User.objects.exclude(followers__follower=user)
+            .exclude(username=user)
+            .select_related("profile")[:3]
+        )
 
         if profile is None:
             profile, _ = Profile.objects.get_or_create(user = request.user)

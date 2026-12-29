@@ -14,6 +14,7 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from accounts.decorators import whatsapp_required
 
 # ===========================
 #   Join Request Sending
@@ -235,6 +236,7 @@ def leave_project(request, slug):
 #   Following an User
 # ===========================
 @login_required(login_url="signin")
+@whatsapp_required
 def toggle_follow(request, username):
     redirect_url = request.META.get('HTTP_REFERER', '/')
     if request.method=='POST':
@@ -367,10 +369,12 @@ def save_project(request, slug):
 #   View Saved Page
 # ===========================
 @login_required(login_url="signin")
-def saved_page(request):
-    user = request.user if request.user.is_authenticated else None
-    if user:
-        projects = get_posts(user=user).filter(is_saved = True)
+def saved_page(request, username):
+    if request.user.username != username:
+        messages.warning(request, "You cannot visit other user saved page.")
+        return redirect("saved", username=request.user.username)
+
+    projects = get_posts(user=request.user).filter(is_saved = True)
         
     context = {
         "projects" : projects

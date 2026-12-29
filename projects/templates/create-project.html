@@ -15,7 +15,8 @@
         <form
             method="post"
             class="form"
-            action="{% url 'create' %}">
+            action="{% url 'create' %}"
+            enctype="multipart/form-data">
 
             {% csrf_token %}
             <div class="form-field">
@@ -102,6 +103,36 @@
                     placeholder="Detail your architecture, milestones, and what kind of teammates you are looking for..."
                     class="form-input" name="overview"></textarea>
             </div>
+
+            <!-- Project Image -->
+            <div class="form-field">
+                <label class="form-label">Project image(Optional)</label>
+            
+                <div class="upload" data-upload data-max-mb="3">
+                    <label class="upload__drop" data-upload-drop>
+                        <input type="file" name="img" accept="image/png,image/jpeg,image/webp" class="upload__input"
+                            data-upload-input>
+            
+                        <div class="upload__preview" data-upload-preview hidden>
+                            <img alt="" data-upload-img>
+                        </div>
+            
+                        <div class="upload__placeholder" data-upload-placeholder>
+                            <i data-lucide="image-plus" class="upload__icon"></i>
+                            <span class="upload__title">Click to upload or drag an image here</span>
+                            <span class="upload__hint">PNG, JPG or WebP, up to 3 MB</span>
+                        </div>
+                    </label>
+            
+                    <div class="upload__meta" data-upload-meta hidden>
+                        <span class="upload__name" data-upload-name></span>
+                        <button type="button" class="upload__remove" data-upload-remove>Remove</button>
+                    </div>
+            
+                    <p class="form-error" data-upload-error hidden></p>
+                </div>
+            </div>
+
 
             <div class="form-actions">
                 <button type="button" onclick="window.location.href='{% url 'dashboard' %}'"
