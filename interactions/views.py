@@ -14,6 +14,7 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from accounts.decorators import whatsapp_required
 
 # ===========================
 #   Join Request Sending
@@ -34,7 +35,7 @@ def send_request(request, slug):
         # Already Member?
         already_member = ProjectMember.objects.filter(project = project, user = request.user).exists()
         if already_member:
-            messages.error(request, "You are already a member of this project!")
+            messages.warning(request, "You are already a member of this project!")
             return redirect(next_url)
         
         
@@ -112,7 +113,7 @@ def accept_request(request, request_id):
     if member_count >= join_request.project.team_size:
         join_request.status = "Rejected"
         join_request.save()
-        messages.error(request, "Team is already full. Request rejected")
+        messages.warning(request, "Team is already full. Request rejected")
         return redirect("requests")
     
     
@@ -174,7 +175,7 @@ def remove_member(request, slug, username):
             messages.error(request, "You are not authorized to remove anyone from a project.")
             return redirect("project_detail", slug=project.slug)
         if member.user == project.owner_name:
-            messages.error(request, "You cannot leave from your own project.")
+            messages.warning(request, "You cannot leave from your own project.")
             return redirect("project_detail", slug=project.slug)
         member.delete()
         JoinRequest.objects.filter(
@@ -226,7 +227,7 @@ def leave_project(request, slug):
                 return redirect("project_detail", slug)
         
         else :
-            messages.error(request,"You are not member of this project!")
+            messages.warning(request, "You are not a member of this project!")
         
     return redirect("project_detail", slug)
   
@@ -235,6 +236,7 @@ def leave_project(request, slug):
 #   Following an User
 # ===========================
 @login_required(login_url="signin")
+@whatsapp_required
 def toggle_follow(request, username):
     redirect_url = request.META.get('HTTP_REFERER', '/')
     if request.method=='POST':
@@ -367,10 +369,12 @@ def save_project(request, slug):
 #   View Saved Page
 # ===========================
 @login_required(login_url="signin")
-def saved_page(request):
-    user = request.user if request.user.is_authenticated else None
-    if user:
-        projects = get_posts(user=user).filter(is_saved = True)
+def saved_page(request, username):
+    if request.user.username != username:
+        messages.warning(request, "You cannot visit other user saved page.")
+        return redirect("saved", username=request.user.username)
+
+    projects = get_posts(user=request.user).filter(is_saved = True)
         
     context = {
         "projects" : projects

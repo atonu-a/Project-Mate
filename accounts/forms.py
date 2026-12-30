@@ -1,6 +1,15 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import PasswordResetForm as DjangoPasswordResetForm
 from django.contrib.auth.models import User
+
+
+class PasswordResetForm(DjangoPasswordResetForm):
+    def save(self, *args, domain_override=None, **kwargs):
+        if domain_override is None:
+            domain_override = getattr(settings, "SITE_DOMAIN", None)
+        return super().save(*args, domain_override=domain_override, **kwargs)
 
 class RegistrationForm(UserCreationForm):
     first_name = forms.CharField(

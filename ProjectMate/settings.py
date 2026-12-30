@@ -13,6 +13,7 @@ import os
 import dj_database_url  
 from pathlib import Path
 from dotenv import load_dotenv
+from urllib.parse import urlsplit
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,6 +38,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 INSTALLED_APPS = [
     # Django apps
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -57,12 +59,14 @@ INSTALLED_APPS = [
     'cloudinary_storage',
     'cloudinary',
     'django_quill',
+    "phonenumber_field",
 
     # Local apps
     'home',
     'accounts',
     'projects',
     'interactions',
+    'chatting',
     'realtime_actions.apps.RealtimeActionsConfig',
 ]
 
@@ -77,6 +81,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    "home.middleware.ErrorPageMiddleware",
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -106,7 +111,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'ProjectMate.wsgi.application'
+# WSGI_APPLICATION = 'ProjectMate.wsgi.application'
+ASGI_APPLICATION = 'ProjectMate.asgi.application'
 
 
 # Database
@@ -205,7 +211,7 @@ WHITENOISE_MANIFEST_STRICT = False
 # STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 # DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
-
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 
 
@@ -217,20 +223,31 @@ if not DEBUG:
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend" if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend",
+)
 
 
 # Django Allauth
 SOCIALACCOUNT_ADAPTER = 'accounts.adapters.TeamNestSocialAccountAdapter'
 
 SITE_ID = 1
+_SITE_DOMAIN = os.environ.get("SITE_DOMAIN", "teamnest-platform.vercel.app").strip()
+if "://" in _SITE_DOMAIN:
+    _SITE_DOMAIN = urlsplit(_SITE_DOMAIN).hostname or ""
+SITE_DOMAIN = _SITE_DOMAIN.split("/", 1)[0].lower().rstrip(".")
 
 SOCIALACCOUNT_AUTO_SIGNUP = False
 
 SOCIALACCOUNT_LOGIN_ON_GET = False
 
 LOGIN_REDIRECT_URL = '/'
+
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() == "true"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)

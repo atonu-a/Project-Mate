@@ -86,7 +86,7 @@
     <section class="settings-card">
         <h2 class="settings-card__title">
             <i data-lucide="message-square" class="settings-card__icon"></i>
-            <span>Chat</span>
+            <span>Chat (Coming Soon)</span>
         </h2>
 
         <div class="settings-row settings-row--stack">
@@ -122,6 +122,15 @@
 
         <div class="settings-row">
             <div class="settings-row__info">
+                <h3 class="settings-row__label">Sign out</h3>
+                <p class="settings-row__desc">This action will sign you out from your current account.</p>
+            </div>
+            <div class="settings-row__control">
+                <button type="button" class="btn-danger" onclick="window.location.href='{% url 'signout' %}'">Sign out</button>
+            </div>
+        </div>
+        {% comment %} <div class="settings-row">
+            <div class="settings-row__info">
                 <h3 class="settings-row__label">Delete account</h3>
                 <p class="settings-row__desc">Permanently remove your profile, projects and messages. This cannot be
                     undone.</p>
@@ -129,7 +138,7 @@
             <div class="settings-row__control">
                 <button type="button" class="btn-danger" onclick="openDeleteModal()">Delete account</button>
             </div>
-        </div>
+        </div> {% endcomment %}
     </section>
 
 </main>

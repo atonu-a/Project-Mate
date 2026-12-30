@@ -12,8 +12,8 @@
     {% endif %}
 
     <div class="public-profile__hero-content">
-      <img src="{{ public_profile.profile.profile_pic_url }}"
-        alt="{{ public_profile.first_name }} {{ public_profile.last_name }}" class="public-profile__avatar" />
+      <img onclick="openPreviewModal('{{public_profile.username}}')" src="{{ public_profile.profile.profile_pic_url }}"
+        alt="{{ public_profile.get_full_name }}" class="public-profile__avatar" />
 
       <div class="public-profile__identity">
         <div class="public-profile__heading">
@@ -69,11 +69,18 @@
               </button>
             </form>
 
-
-            <a class="btn-secondary" onclick="showToast('Comming Soon')">
-              <i data-lucide="message-square" class="btn-icon"></i>
-              <span>Message</span>
-            </a>
+            {% if public_profile.profile.whatsapp_no %}           
+              <a class="public-profile__contact public-profile__contact--whatsapp"
+                href="https://wa.me/{{ public_profile.profile.whatsapp_no|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}"
+                target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp">
+                  </i><span>WhatsApp</span>
+                </a>
+            {% else %}
+                <button onclick="showToast('This user has not added their WhatsApp number yet.', type='error')" class="public-profile__contact public-profile__contact--whatsapp">
+                  <i class="fa-brands fa-whatsapp">
+                  </i><span>WhatsApp</span>
+                </button>
+            {% endif %}
             <button id="btn-down" class="btn-down">
               <i data-lucide="chevron-down" class="btn-icon"></i>
             </button>
@@ -85,11 +92,11 @@
         {% endif %}
 
         <div id="extra-items" class="public-profile__contacts hide">
-          {% comment %} {% if public_profile.profile.whatsapp_number %} {% endcomment %}
+          <!-- {% comment %} {% if public_profile.profile.whatsapp_number %} {% endcomment %}
           <a class="public-profile__contact public-profile__contact--whatsapp"
             href="https://wa.me/{{ public_profile.profile.whatsapp_no|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}"
             target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>
-          {% comment %} {% endif %} {% endcomment %}
+          {% comment %} {% endif %} {% endcomment %} -->
           {% if public_profile.profile.linkedin %}
           <a class="public-profile__contact public-profile__contact--linkedin"
             href="{{ public_profile.profile.linkedin }}" target="_blank" rel="noopener noreferrer"><i
@@ -132,7 +139,7 @@
         <div class="public-profile__details">
           {% if public_profile.profile.institute %}
           <div class="public-profile__detail">
-            <i data-lucide="graduation-cap"></i><span>{{ public_profile.profile.institute }}</span>
+            <i data-lucide="building-complex"></i><span>{{ public_profile.profile.institute }}</span>
           </div>
           {% endif %}
           {% if public_profile.profile.location %}
@@ -176,23 +183,34 @@
 
     <div class="public-profile__main">
       <section class="profile-card public-profile__section">
-        <div class="public-profile__section-heading">
-          <div>
-            <h2 class="profile-card__title">Projects</h2>
-            <p class="public-profile__section-subtitle">Projects shared by 
-              {{ public_profile.first_name|default:public_profile.username }}</p>
-          </div>
-          <span class="public-profile__count">{{ project_count }}</span>
-        </div>
+        <div class="profile-tabs-wrap">
 
-        <div class="public-profile__projects" id="projects-list">
-          {% include "posts.html" %}
-        </div>
-          <!-- Infinite-scroll indicator -->
-          <div id="infiniteLoader" class="feed-loader">
-            <div class="feed-loader__spinner"></div>
-            <p class="feed-loader__text">Loading more project opportunities...</p>
+          <nav class="search-tabs" aria-label="Profile sections">
+            <a href="{% url 'profile' public_profile.username %}" class="search-tab {% if not show_reviews %}is-active{% endif %}">
+              Projects <span class="search-tab__count">{{ project_count }}</span>
+            </a>
+            <a href="{% url 'profile_reviews' public_profile.username %}" class="search-tab {% if show_reviews %}is-active{% endif %}">
+              Reviews <span class="search-tab__count">{{ public_profile.profile.reviews.count }}</span>
+            </a>
+          </nav>
+
+          <!-- Projects -->
+          {% if not show_reviews %}<div id="profileProjectPanel" class="search-panel is-active">
+            <div class="public-profile__projects" id="projects-list">
+              {% include "posts.html" %}
+            </div>
+            <!-- Infinite-scroll indicator -->
+            <div id="infiniteLoader" class="feed-loader">
+              <div class="feed-loader__spinner"></div>
+              <p class="feed-loader__text">Loading more project opportunities...</p>
+            </div>
           </div>
+
+          <!-- Reviews -->
+          {% else %}<div id="profileReviewsPanel" class="search-panel is-active">
+            {% include 'profile-reviews.html' %}
+          </div>{% endif %}
+        </div>
       </section>
     </div>
 
@@ -200,4 +218,5 @@
   </div>
   {% endif %}
 </main>
+{% include "modals/image-preview.html" %}
 {% endblock %}

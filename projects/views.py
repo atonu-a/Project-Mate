@@ -15,7 +15,7 @@ from interactions.utils import attach_comment_tree
 from realtime_actions.models import Notification
 from home.views import discover
 from django.db.models import Q, Exists, OuterRef, Count, Prefetch
-
+from accounts.decorators import whatsapp_required
 
 
 # ======================
@@ -82,6 +82,7 @@ def project_detail(request, slug):
 # ======================
 
 @login_required(login_url="signin")
+@whatsapp_required
 def create_project(request):
     if request.method == 'POST':
         title = request.POST.get("title")
@@ -98,7 +99,7 @@ def create_project(request):
         payment_details = request.POST.get("payment_details")
         
         if compensation_type == "Paid" and not payment_details:
-            messages.error(request, "Please enter payment details!")
+            messages.warning(request, "Please enter payment details!")
             return render(request, "create-project.html")
             
         if compensation_type != "Paid":
@@ -181,7 +182,7 @@ def edit_project(request, slug):
         payment_details = request.POST.get("payment_details")
         
         if selected_comp == "Paid" and not payment_details:
-            messages.error(request, "Please enter payment details!")
+            messages.warning(request, "Please enter payment details!")
             return render(request, "edit-project.html")
             
         if selected_comp != "Paid":
@@ -245,6 +246,7 @@ def delete_project(request, slug):
 #   My Projects 
 # ======================
 @login_required(login_url="signin")
+@whatsapp_required
 def my_projects(request):
     # owned_projects = Project.objects.all().filter(owner_name = request.user) 
     # joined_projects = Project.objects.filter()
@@ -272,6 +274,7 @@ def my_projects(request):
 #   Assign Tasks to others 
 # =============================  
 @login_required(login_url="signin")
+@whatsapp_required
 def task_assign(request):
     if request.method == "POST":
         project = get_object_or_404(
@@ -298,7 +301,7 @@ def task_assign(request):
         desc = request.POST.get("desc", "").strip()
         deadline = parse_date(request.POST.get("deadline", ""))
         if not title or not deadline:
-            messages.error(request, "Project, member, title, and deadline are required.")
+            messages.warning(request, "Project, member, title, and deadline are required.")
             return redirect("task_view")
         deadline = timezone.make_aware(
             datetime.combine(deadline, time.min),
@@ -329,14 +332,11 @@ def task_assign(request):
 
     return redirect("task_view")
 
-
-
-
 # =============================
 #   All Tasks
 # ============================= 
-
 @login_required(login_url="signin")
+@whatsapp_required
 def task_view(request):
 
     projects = Project.objects.filter(
@@ -426,12 +426,12 @@ def task_view(request):
     return render(request, "task-management.html", context)
 
 
-
 # ==============================
 #   Task Submissions
 # ==============================
 @login_required(login_url="signin")
 @require_POST
+@whatsapp_required
 def task_submit(request, task_id):
 
     task = get_object_or_404(
@@ -443,7 +443,7 @@ def task_submit(request, task_id):
     desc = request.POST.get("desc", "").strip()
 
     if not desc:
-        messages.error(request, "Please describe the work you completed.")
+        messages.warning(request, "Please describe the work you completed.")
         return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
 
     try:
@@ -451,7 +451,7 @@ def task_submit(request, task_id):
             request.POST.get("url", "").strip()
         )
     except forms.ValidationError:
-        messages.error(request, "Please enter a valid submission URL.")
+        messages.warning(request, "Please enter a valid submission URL.")
         return redirect(f"{reverse('task_view')}?tab=assigned_to_me")
 
     submission, created = TaskSubmission.objects.get_or_create(
@@ -488,7 +488,8 @@ def task_submit(request, task_id):
 
 
 
-@login_required(login_url="signin")    
+@login_required(login_url="signin")  
+@whatsapp_required  
 @require_POST
 def create_feedback(request,submission_id):
     
@@ -499,9 +500,9 @@ def create_feedback(request,submission_id):
 
     msg = request.POST.get("msg", "").strip()
     status = request.POST.get("status")
-    print(status)
+    
     if not msg:
-        messages.error(request, "Feedback cannot be empty.")
+        messages.warning(request, "Feedback cannot be empty.")
         return redirect("task_view")
     
     feedback, created = TaskFeedBack.objects.get_or_create(

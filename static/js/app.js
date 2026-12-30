@@ -125,15 +125,18 @@ function showToast(message, type = "success") {
   const container = document.getElementById("toastContainer");
   if (!container) return;
 
-  const isSuccess = type === "success";
+  const toastTypes = {
+    success: { icon: "check-circle-2" },
+    info: { icon: "info" },
+    warning: { icon: "triangle-alert" },
+    error: { icon: "circle-alert" },
+  };
+  const toastType = toastTypes[type] ? type : "info";
   const toast = document.createElement("div");
-  toast.className = `toast ${isSuccess ? "toast--success" : "toast--info"}`;
+  toast.className = `toast toast--${toastType}`;
 
   const icon = document.createElement("i");
-  icon.setAttribute(
-    "data-lucide",
-    isSuccess ? "check-circle-2" : "alert-circle",
-  );
+  icon.setAttribute("data-lucide", toastTypes[toastType].icon);
   icon.className = "toast__icon";
 
   const text = document.createElement("span");
@@ -152,7 +155,6 @@ function showToast(message, type = "success") {
   }, 3500);
 }
 
-
 /* ---------- Join requests ---------- */
 // Called from the Accept / Reject buttons on requests.html
 function respondToRequest(btn, decision) {
@@ -168,7 +170,7 @@ function respondToRequest(btn, decision) {
         : "Accepted join request!",
     );
   } else {
-    showToast("Declined request", "info");
+    showToast("Declined request", "warning");
   }
 
   if (actions) {
@@ -261,13 +263,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (parentForm) {
       parentForm.addEventListener("submit", function (e) {
-        const btnTxt = btn.dataset.text || btn.textContent.trim() || "Loading";
         btn.dataset.originalHtml = btn.innerHTML;
 
-        btn.innerHTML = `
-                   <span class="spinner spinner--sm spinner--on-primary" role="status" aria-hidden="true"></span>
+        const spinnerColorClass = btn.classList.contains("btn-secondary") || btn.classList.contains("btn-success")
+          ? "spinner--on-surface"
+          : "spinner--on-primary";
 
-                `;
+        btn.innerHTML = `
+          <span class="spinner spinner--sm ${spinnerColorClass}" role="status" aria-hidden="true"></span>
+        `;
         btn.disabled = true;
       });
     }
@@ -292,12 +296,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   messageElements.forEach((el) => {
     const message = el.getAttribute("data-message");
-    let type = el.getAttribute("data-type");
-
-    if (type === "error") {
-      type = "info";
-    }
-
+    const type = (el.getAttribute("data-type") || "")
+      .split(/\s+/)
+      .find((tag) => ["success", "info", "warning", "error"].includes(tag));
     showToast(message, type);
   });
 });
@@ -335,6 +336,7 @@ function openConversation(item) {
   }
 
   chat.classList.add("is-chat-open");
+  requestAnimationFrame(scrollChatToBottom);
 }
 // Message sending
 // try {
@@ -382,7 +384,7 @@ try {
     });
   });
 } catch (error) {
-  console.log("not clicked");
+  console.error(error)
 }
 
 // Profile buttons show-hide system (whatsapp ,linkedin etc)
@@ -504,7 +506,7 @@ document.addEventListener("click", async (e) => {
 
     showToast("Link copied to clipboard!");
   } catch (error) {
-    showToast("Unable to copy link. Please try again.");
+    showToast("Unable to copy link. Please try again.", "error");
     console.error("Clipboard error:", error);
   }
 });
@@ -530,11 +532,10 @@ function switchSearchTab(tabBtn, panelId) {
   const panel = document.getElementById(panelId);
   if (panel) panel.classList.add("is-active");
 
-
   const tabNames = {
-    tabAssignedByMe : "assigned_by_me",
+    tabAssignedByMe: "assigned_by_me",
     tabAssignedToMe: "assigned_to_me",
-    tabReview : "review"
+    tabReview: "review",
   };
 
   const tab = tabNames[panelId];
@@ -544,13 +545,12 @@ function switchSearchTab(tabBtn, panelId) {
   window.history.replaceState({}, "", url);
 }
 
-
 /* Comments more action toggle button */
-try{
+try {
   const containers = document.querySelectorAll(".comment--more__container");
 
-  containers.forEach((container) =>{
-    const btn = container.querySelector("button")
+  containers.forEach((container) => {
+    const btn = container.querySelector("button");
     const dropdown = container.querySelector(".comment--more__actions");
 
     btn.addEventListener("click", (e) => {
@@ -558,43 +558,41 @@ try{
       dropdown.classList.toggle("hide");
     });
 
-    document.addEventListener("click", () =>{
+    document.addEventListener("click", () => {
       dropdown.classList.add("hide");
     });
   });
-
+} catch (error) {
+  console.error("something went's wrong");
 }
-catch (error) {
-  console.error("something went's wrong")
-}
-
 
 // Comments editing system
 
 function startEditComment(btn) {
-  console.log("function called")
-  const comment = btn.closest('.comment');
-  const bubble = comment.querySelector(':scope > .comment__body > .comment__bubble');
-  const text = bubble.querySelector('.comment__text');
-  const form = bubble.querySelector('.comment__edit-form');
+  const comment = btn.closest(".comment");
+  const bubble = comment.querySelector(
+    ":scope > .comment__body > .comment__bubble",
+  );
+  const text = bubble.querySelector(".comment__text");
+  const form = bubble.querySelector(".comment__edit-form");
 
   // comment.querySelector('.comment__menu-list').hidden = true;
   text.hidden = true;
   form.hidden = false;
-  const input = form.querySelector('textarea');
+  const input = form.querySelector("textarea");
   input.focus();
   input.setSelectionRange(input.value.length, input.value.length);
 }
 
 function cancelEditComment(btn) {
-  const bubble = btn.closest('.comment__bubble');
-  bubble.querySelector('.comment__text').hidden = false;
-  const form = bubble.querySelector('.comment__edit-form');
-  form.querySelector('textarea').value = bubble.querySelector('.comment__text').textContent.trim();
+  const bubble = btn.closest(".comment__bubble");
+  bubble.querySelector(".comment__text").hidden = false;
+  const form = bubble.querySelector(".comment__edit-form");
+  form.querySelector("textarea").value = bubble
+    .querySelector(".comment__text")
+    .textContent.trim();
   form.hidden = true;
 }
-
-
 
 // Task Details TOggle
 document.addEventListener("click", (e) => {
@@ -606,4 +604,46 @@ document.addEventListener("click", (e) => {
   const isOpen = btn.getAttribute("aria-expanded") === "true";
   btn.setAttribute("aria-expanded", String(!isOpen));
   details.hidden = isOpen;
+});
+
+// Search Bar Suggestions
+const items = [
+  "Django",
+  "Django REST Framework",
+  "Python",
+  "JavaScript",
+  "React",
+  "Node.js",
+  "HTML",
+  "CSS",
+  "Bootstrap",
+  "Tailwind CSS",
+];
+
+const searchInput = document.getElementById("globalSearchInput");
+const suggestions = document.getElementById("suggestions");
+
+searchInput.addEventListener("input", function () {
+  const query = this.value.toLowerCase().trim();
+
+  suggestions.innerHTML = "";
+
+  if (!query) {
+    return;
+  }
+
+  const results = items.filter((item) => item.toLowerCase().includes(query));
+
+  results.forEach((item) => {
+    const li = document.createElement("li");
+
+    li.textContent = item;
+
+    li.addEventListener("click", () => {
+      searchInput.value = item;
+      suggestions.innerHTML = "";
+    });
+
+    suggestions.appendChild(li);
+  });
 });
