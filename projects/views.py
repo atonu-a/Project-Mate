@@ -15,7 +15,7 @@ from interactions.utils import attach_comment_tree
 from realtime_actions.models import Notification
 from home.views import discover
 from django.db.models import Q, Exists, OuterRef, Count, Prefetch
-
+from accounts.decorators import whatsapp_required
 
 
 # ======================
@@ -82,6 +82,7 @@ def project_detail(request, slug):
 # ======================
 
 @login_required(login_url="signin")
+@whatsapp_required
 def create_project(request):
     if request.method == 'POST':
         title = request.POST.get("title")
@@ -245,6 +246,7 @@ def delete_project(request, slug):
 #   My Projects 
 # ======================
 @login_required(login_url="signin")
+@whatsapp_required
 def my_projects(request):
     # owned_projects = Project.objects.all().filter(owner_name = request.user) 
     # joined_projects = Project.objects.filter()
@@ -272,6 +274,7 @@ def my_projects(request):
 #   Assign Tasks to others 
 # =============================  
 @login_required(login_url="signin")
+@whatsapp_required
 def task_assign(request):
     if request.method == "POST":
         project = get_object_or_404(
@@ -329,14 +332,11 @@ def task_assign(request):
 
     return redirect("task_view")
 
-
-
-
 # =============================
 #   All Tasks
 # ============================= 
-
 @login_required(login_url="signin")
+@whatsapp_required
 def task_view(request):
 
     projects = Project.objects.filter(
@@ -426,12 +426,12 @@ def task_view(request):
     return render(request, "task-management.html", context)
 
 
-
 # ==============================
 #   Task Submissions
 # ==============================
 @login_required(login_url="signin")
 @require_POST
+@whatsapp_required
 def task_submit(request, task_id):
 
     task = get_object_or_404(
@@ -488,7 +488,8 @@ def task_submit(request, task_id):
 
 
 
-@login_required(login_url="signin")    
+@login_required(login_url="signin")  
+@whatsapp_required  
 @require_POST
 def create_feedback(request,submission_id):
     

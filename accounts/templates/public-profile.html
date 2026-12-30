@@ -69,10 +69,18 @@
               </button>
             </form>
 
-
-            <a class="public-profile__contact public-profile__contact--whatsapp"
-              href="https://wa.me/{{ public_profile.profile.whatsapp_no|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}"
-              target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>
+            {% if public_profile.profile.whatsapp_no %}           
+              <a class="public-profile__contact public-profile__contact--whatsapp"
+                href="https://wa.me/{{ public_profile.profile.whatsapp_no|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}"
+                target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp">
+                  </i><span>WhatsApp</span>
+                </a>
+            {% else %}
+                <button onclick="showToast('This user has not added their WhatsApp number yet.', type='error')" class="public-profile__contact public-profile__contact--whatsapp">
+                  <i class="fa-brands fa-whatsapp">
+                  </i><span>WhatsApp</span>
+                </button>
+            {% endif %}
             <button id="btn-down" class="btn-down">
               <i data-lucide="chevron-down" class="btn-icon"></i>
             </button>
