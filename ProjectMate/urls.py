@@ -31,6 +31,8 @@ urlpatterns = [
     path('', include('accounts.urls')),
     path('', include('interactions.urls')),
     path('', include('projects.urls')),
+    path('messages/', include('chatting.urls'),),
+    
     
     
 ]

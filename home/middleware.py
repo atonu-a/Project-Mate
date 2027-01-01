@@ -22,6 +22,9 @@ class ErrorPageMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
+        if settings.DEBUG:
+            return response
+
         if (
             response.status_code >= 400
             and not getattr(response, "_error_page", False)
@@ -33,6 +36,9 @@ class ErrorPageMiddleware:
         return response
 
     def process_exception(self, request, exception):
+        if settings.DEBUG:
+            return None
+
         if _wants_json(request):
             return None
 
@@ -53,10 +59,6 @@ class ErrorPageMiddleware:
 
         if isinstance(exception, SuspiciousOperation):
             return render_error(request, 400)
-
-
-        if settings.DEBUG:
-            return None
 
         logger.exception("Unhandled error on %s", request.path)
         return render_error(request, 500)

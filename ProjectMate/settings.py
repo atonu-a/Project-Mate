@@ -38,6 +38,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 INSTALLED_APPS = [
     # Django apps
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -65,6 +66,7 @@ INSTALLED_APPS = [
     'accounts',
     'projects',
     'interactions',
+    'chatting',
     'realtime_actions.apps.RealtimeActionsConfig',
 ]
 
@@ -109,7 +111,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'ProjectMate.wsgi.application'
+# WSGI_APPLICATION = 'ProjectMate.wsgi.application'
+ASGI_APPLICATION = 'ProjectMate.asgi.application'
 
 
 # Database
